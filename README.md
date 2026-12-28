@@ -13,7 +13,8 @@ dotnet new cushtymaui -n MyApp        # a .NET MAUI app: a desktop project and a
 dotnet new cushty-file -n MyApp       # a CushtyUI app in a single C# file, for both
 ```
 
-Each app has a README with the commands to run it.
+Each app has a README with the commands to run and publish it, and an `AGENTS.md` with CushtyUI's references for coding
+agents.
 
 ## Add it to an app
 

@@ -8,7 +8,8 @@ dotnet new cushtymaui -n MyApp        # a .NET MAUI app: a desktop project and a
 dotnet new cushty-file -n MyApp       # a CushtyUI app in a single C# file, for both
 ```
 
-Each app has a README with the commands to run it. `dotnet new cushtymaui -n MyApp --ios false` leaves out the iOS
+Each app has a README with the commands to run and publish it, and an `AGENTS.md` with CushtyUI's references for coding
+agents. `dotnet new cushtymaui -n MyApp --ios false` leaves out the iOS
 project. iOS needs a Mac with Xcode and the `ios` workload, and has been tried only in the simulator, not on a device.
 
 [MIT](https://github.com/swedishkid/CushtyMaui/blob/main/LICENSE)

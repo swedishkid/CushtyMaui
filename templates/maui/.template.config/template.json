@@ -23,6 +23,7 @@
   "sources": [ { "modifiers": [ { "condition": "(!ios)", "exclude": ["CushtyMaui-App1.iOS/**"] } ] } ],
   "SpecialCustomOperations": {
     "**/*.slnx": { "operations": [ { "type": "conditional", "configuration": { "style": "block", "startToken": "<!--", "endToken": "-->", "pseudoEndToken": "-- >", "keywordPrefix": "#", "trim": true, "wholeLine": true } } ] },
-    "**/README.md": { "operations": [ { "type": "conditional", "configuration": { "style": "block", "startToken": "<!--", "endToken": "-->", "pseudoEndToken": "-- >", "keywordPrefix": "#", "trim": true, "wholeLine": true } } ] }
+    "**/README.md": { "operations": [ { "type": "conditional", "configuration": { "style": "block", "startToken": "<!--", "endToken": "-->", "pseudoEndToken": "-- >", "keywordPrefix": "#", "trim": true, "wholeLine": true } } ] },
+    "**/AGENTS.md": { "operations": [ { "type": "conditional", "configuration": { "style": "block", "startToken": "<!--", "endToken": "-->", "pseudoEndToken": "-- >", "keywordPrefix": "#", "trim": true, "wholeLine": true } } ] }
   }
 }

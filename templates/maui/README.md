@@ -17,3 +17,40 @@ project before giving it to others.
 <!--#endif -->
 
 Fonts, images and raw files go in `CushtyMaui-App1/Resources/Fonts`, `Images` and `Raw`.
+
+## Publish it
+
+**For the desktop**, as one executable that needs no .NET on the other computer. Use the system it is for: `win-x64`,
+`linux-x64`, `osx-arm64` (Macs with Apple silicon) or `osx-x64`. Any of them can be made on any computer.
+
+```bash
+dotnet publish CushtyMaui-App1 -r osx-arm64 --self-contained -p:PublishSingleFile=true -o publish/mac
+```
+
+Give others the whole `publish/mac` folder: the app's fonts and images are beside the executable. The `.pdb` files are
+only for debugging.
+
+On a Mac, an app that isn't signed and notarized by Apple is stopped when someone else opens it after downloading it.
+<!--#if (ios) -->
+
+**For an iPhone or iPad**, on a Mac. It takes a paid Apple developer account, a signing certificate in your keychain and
+a provisioning profile for the app's ID. Set `ApplicationId` in `CushtyMaui-App1.iOS.csproj`
+to that ID. Then:
+
+```bash
+dotnet publish CushtyMaui-App1.iOS -r ios-arm64 -p:CodesignKey="Apple Distribution: Your Name (TEAMID)" \
+  -p:CodesignProvision="Your profile's name" -o publish/ios
+```
+
+That makes a `.ipa` in `publish/ios`: with an *Apple Distribution* certificate and an App Store profile, send it to
+TestFlight or the App Store with Apple's Transporter app, which also asks for an app icon. To see that it builds before
+you have a certificate, put `-p:EnableCodeSigning=false` in place of the two `Codesign` settings; that one can't be
+installed. Try the app on a real device before you give it to others: CushtyApps has been run only in the simulator.
+<!--#endif -->
+
+An app you give to others contains CushtyUI: include its
+[notices](https://github.com/Geevo/CushtyUI/blob/main/THIRD-PARTY-NOTICES.md).
+
+## Working on it with an AI agent
+
+`AGENTS.md` tells coding agents how to build and check the app, and `docs` has CushtyUI's references.

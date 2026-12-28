@@ -16,12 +16,18 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <!-- For its references alone, which go into each app's docs folder: the version is the one the apps get. -->
+    <PackageReference Include="CushtyUI" Version="[0.2.0]" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
   </ItemGroup>
   <!-- An app starts on the version of the packages its template was published with. -->
   <Target Name="AddTemplates">
     <ItemGroup>
       <TemplateConfig Include="*/.template.config/template.json" />
       <TemplateFile Include="maui/**;file/**" Exclude="**/bin/**;**/obj/**;@(TemplateConfig)" />
+      <TfmSpecificPackageFile Include="$(PkgCushtyUI)/docs/cushtyui.md;$(PkgCushtyUI)/docs/calls.txt;CUSHTYUI-LICENSE.txt"
+                              PackagePath="content/maui/docs/" />
+      <TfmSpecificPackageFile Include="$(PkgCushtyUI)/docs/cushtyui.md;$(PkgCushtyUI)/docs/calls.txt;CUSHTYUI-LICENSE.txt"
+                              PackagePath="content/file/docs/" />
       <TfmSpecificPackageFile Include="@(TemplateFile)" PackagePath="content/%(TemplateFile.Identity)" />
     </ItemGroup>
     <WriteLinesToFile File="$(IntermediateOutputPath)%(TemplateConfig.Identity)" Overwrite="true"
