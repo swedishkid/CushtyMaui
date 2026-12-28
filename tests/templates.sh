@@ -18,7 +18,7 @@ new cushtymaui -n My-Maui.App
 new cushtymaui -n DesktopOnly --ios false
 new cushty-file -n my-file
 test ! -e DesktopOnly/DesktopOnly.iOS
-if grep -rnE 'CUSHTY_VERSION|stamped|CushtyMaui.App1|CushtyFile.App1|AppNamespace|AppClass|appbundlename|#if|#endif' --exclude-dir=docs My-Maui.App DesktopOnly my-file; then echo 'templates: text that should be gone'; exit 1; fi
+if grep -rnE 'CUSHTY_VERSION|stamped|CushtyMaui.App1|CushtyFile.App1|AppNamespace|AppClass|appbundlename|<!--#' --exclude-dir=docs My-Maui.App DesktopOnly my-file; then echo 'templates: text that should be gone'; exit 1; fi
 for app in My-Maui.App DesktopOnly my-file; do
   for file in README.md AGENTS.md CLAUDE.md docs/cushtyui.md docs/calls.txt docs/CUSHTYUI-LICENSE.txt; do test -s "$app/$file"; done
 done
