@@ -61,7 +61,8 @@ jobs:
           echo "Version $version"
           echo "semVer=$version" >> "$GITHUB_OUTPUT"
       - name: Install the iOS workload
-        run: dotnet workload install ios
+        # This version goes with the Xcode chosen above: change them together.
+        run: dotnet workload install ios --version 11.0.100.1
       - name: Test
         run: dotnet test tests/CushtyMaui.Tests --configuration Release
       - name: Pack
