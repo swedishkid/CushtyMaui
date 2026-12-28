@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>
+    <SupportedOSPlatformVersion>18.0</SupportedOSPlatformVersion>
+    <AssemblyName>GalleryiOS</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <CushtyUsings>false</CushtyUsings>
+    <CushtyAnalyzers>false</CushtyAnalyzers>
+    <PublishAot>false</PublishAot>
+    <ApplicationId>dk.example.cushtymaui.gallery</ApplicationId>
+    <ApplicationTitle>CushtyMaui</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <!-- The gallery is a desktop program too; here only its pages are used. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- An iOS bundle may hold no folder named Resources, so its fonts and images go in Fonts and Images. -->
+    <ProjectReference Include="../Gallery/Gallery.csproj" AdditionalProperties="CushtyMauiCopyResources=false" />
+    <BundleResource Include="../Gallery/Resources/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <ProjectReference Include="../../src/CushtyMaui/CushtyMaui.csproj" />
+    <ProjectReference Include="../../src/CushtyApps/CushtyApps.csproj" />
+    <PartialAppManifest Include="../files/ios.plist" />
+  </ItemGroup>
+  <Import Project="NeutralMaui.targets" />
+</Project>

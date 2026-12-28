@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:Gallery.Pages"
+             x:Class="Gallery.Pages.ControlsPage"
+             x:DataType="pages:ControlsViewModel"
+             Title="Controls">
+    <ScrollView>
+        <Grid x:Name="Cards" Padding="24" ColumnSpacing="20" RowSpacing="20" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+            <Label Grid.ColumnSpan="2" Style="{StaticResource Headline}" Text="A MAUI app, drawn by CushtyUI" />
+
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Sign up" FontSize="18" FontFamily="InterSemibold" />
+                    <Entry Placeholder="Name" Text="{Binding Name}" />
+                    <Entry Placeholder="Password" IsPassword="True" />
+                    <Picker Title="Choose a plan" ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <CheckBox IsChecked="{Binding Accepted}" SemanticProperties.Description="Accept the terms" />
+                        <Label Text="I accept the terms" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Button Text="Create account" Command="{Binding CreateCommand}" />
+                    <Label Text="{Binding Status}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="Settings" Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Settings" FontSize="18" FontFamily="InterSemibold" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Notifications" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding Notify}" SemanticProperties.Description="Notifications" />
+                    </Grid>
+                    <Label Text="{Binding Volume, StringFormat='Volume: {0:F0}%'}" />
+                    <Slider Maximum="100" Value="{Binding Volume}" SemanticProperties.Description="Volume" />
+                    <ProgressBar Progress="{Binding Fraction}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding Seats, StringFormat='Seats: {0}'}" VerticalOptions="Center" />
+                        <Stepper Grid.Column="1" Minimum="1" Maximum="9" Value="{Binding Seats}" />
+                    </Grid>
+                    <HorizontalStackLayout Spacing="16">
+                        <RadioButton Content="Monthly" GroupName="billing" IsChecked="True" />
+                        <RadioButton Content="Yearly" GroupName="billing" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="16">
+                    <Label VerticalOptions="Center" LineHeight="1.4">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Layout is MAUI's own. " FontFamily="InterSemibold" />
+                                <Span Text="Grids, stacks and flex layouts measure text with the engine that draws it, so " />
+                                <Span Text="wrapping" TextColor="#D9375C" TextDecorations="Underline" />
+                                <Span Text=" takes exactly the room it was given." />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <HorizontalStackLayout x:Name="Shapes" Grid.Column="1" Spacing="10" VerticalOptions="Center">
+                        <Ellipse WidthRequest="44" HeightRequest="44" Fill="#F4B740" />
+                        <RoundRectangle WidthRequest="44" HeightRequest="44" CornerRadius="10" Stroke="#512BD4" StrokeThickness="3" />
+                        <Polygon Points="22,2 42,42 2,42" Fill="#2FA84F" WidthRequest="44" HeightRequest="44" />
+                        <BoxView WidthRequest="44" HeightRequest="44" CornerRadius="8">
+                            <BoxView.Background>
+                                <LinearGradientBrush EndPoint="1,1">
+                                    <GradientStop Color="#512BD4" Offset="0" />
+                                    <GradientStop Color="#D9375C" Offset="1" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,8 @@
+<Project>
+  <!-- What every app of one file in this folder shares. The property Ios=true builds it for the iOS simulator instead
+       of the desktop: README.md has the commands. -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(Ios)' == 'true'">net11.0-ios</TargetFramework>
+    <PublishAot>false</PublishAot>
+  </PropertyGroup>
+</Project>

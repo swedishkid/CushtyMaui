@@ -1,0 +1,12 @@
+<Project>
+  <!-- CushtyUI adds its own global usings to an app, whose View, Page and Command would clash with MAUI's. -->
+  <PropertyGroup>
+    <CushtyUsings Condition="'$(CushtyUsings)' == ''">false</CushtyUsings>
+  </PropertyGroup>
+  <!-- MAUI's own resource pipeline (Resizetizer) runs only for the platform target frameworks, so a CushtyMaui app
+       ships its fonts, images and raw files beside its executable, where the library looks for them. -->
+  <ItemGroup Condition="'$(CushtyMauiCopyResources)' != 'false'">
+    <None Remove="Resources/Fonts/**;Resources/Images/**;Resources/Raw/**" />
+    <Content Include="Resources/Fonts/**;Resources/Images/**;Resources/Raw/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

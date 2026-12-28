@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup Condition="'$(Ios)' == 'true'">
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <AppName>$([System.IO.Path]::GetFileNameWithoutExtension('$(MSBuildProjectName)'))</AppName>
+    <SupportedOSPlatformVersion>18.0</SupportedOSPlatformVersion>
+    <ApplicationId Condition="'$(ApplicationId)' == ''">dk.example.cushtyui.$(AppName.ToLowerInvariant())</ApplicationId>
+    <ApplicationTitle Condition="'$(ApplicationTitle)' == ''">$(AppName)</ApplicationTitle>
+    <!-- .NET for iOS asks for one exact Xcode; the next minor version builds these too. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Ios)' == 'true'">
+    <PartialAppManifest Include="$(MSBuildThisFileDirectory)ios.plist" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/CushtyApps/CushtyApps.csproj" />
+    <Using Include="CushtyApps" />
+  </ItemGroup>
+</Project>

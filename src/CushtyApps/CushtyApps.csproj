@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net11.0-ios</TargetFrameworks>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.EndsWith('-ios'))">18.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CushtyUsings>false</CushtyUsings>
+    <CushtyAnalyzers>false</CushtyAnalyzers>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CushtyUI" Version="[0.2.0]" PrivateAssets="none" />
+  </ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.EndsWith('-ios'))">
+    <!-- CushtyUI has no iOS host and keeps what one needs (its Metal renderer, its compositor) to itself, so this
+         reads its internals. They may change in any release: hence the exact version above. -->
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
+    <Publicize Include="CushtyUI;CushtyUI.Core;CushtyUI.Platform" IncludeCompilerGeneratedMembers="false" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.EndsWith('-ios'))">
+    <Compile Remove="iOS/**" />
+  </ItemGroup>
+</Project>

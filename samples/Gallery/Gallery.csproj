@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/CushtyMaui/CushtyMaui.csproj" />
+    <!-- The package brings this to an app that references it; a project reference needs the import below. -->
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+  </ItemGroup>
+  <Import Project="../../src/CushtyMaui/buildTransitive/CushtyMaui.targets" />
+</Project>

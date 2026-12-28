@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:Gallery.Pages"
+       x:Class="Gallery.AppShell"
+       FlyoutBehavior="Locked">
+    <Shell.FlyoutHeader>
+        <HorizontalStackLayout Padding="16,14" Spacing="10">
+            <Image Source="logo.png" WidthRequest="28" HeightRequest="28" />
+            <Label Text="CushtyMaui" FontSize="18" FontFamily="InterSemibold" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+    </Shell.FlyoutHeader>
+    <ShellContent Title="Controls" Route="controls" ContentTemplate="{DataTemplate pages:ControlsPage}" />
+    <ShellContent Title="Contacts" Route="contacts" ContentTemplate="{DataTemplate pages:ContactsPage}" />
+    <ShellContent Title="Motion" Route="motion" ContentTemplate="{DataTemplate pages:MotionPage}" />
+</Shell>
