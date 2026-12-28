@@ -15,10 +15,15 @@ public static class AppHostBuilderExtensions
     /// <summary>
     /// Draws the app with CushtyUI. Call it after <c>UseMauiApp&lt;App&gt;()</c>, then run the built app with
     /// <see cref="CushtyMauiHost.Run"/>. A handler registered after it replaces the one here.
+    /// In a browser the views are HTML elements instead, made by Platform.Maui.Web, and <c>CushtyMauiWeb.RunAsync</c>
+    /// runs the app.
     /// </summary>
     public static MauiAppBuilder UseCushtyUI(this MauiAppBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
+#if BROWSER
+        return CushtyMauiWeb.AddTo(builder);
+#else
         IServiceCollection services = builder.Services;
         services.AddSingleton<CushtyDispatcher>();
         services.Replace(ServiceDescriptor.Singleton<IDispatcherProvider>(provider =>
@@ -37,8 +42,10 @@ public static class AppHostBuilderExtensions
         services.AddSingleton<CushtyImages>();
         services.AddScoped<IAlertManagerSubscription, CushtyAlerts>();
         return builder.ConfigureMauiHandlers(AddHandlers);
+#endif
     }
 
+#if !BROWSER
     private static void AddHandlers(IMauiHandlersCollection handlers)
     {
         // Anything with no handler below says so where it would be, rather than stopping the app.
@@ -92,4 +99,5 @@ public static class AppHostBuilderExtensions
         handlers.AddHandler<FlyoutPage, CushtyFlyoutPageHandler>();
         handlers.AddHandler<Shell, CushtyShellHandler>();
     }
+#endif
 }

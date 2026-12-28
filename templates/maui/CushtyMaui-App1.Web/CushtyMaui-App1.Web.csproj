@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AppNamespace.Web</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CushtyUsings>false</CushtyUsings>
+    <CushtyAnalyzers>false</CushtyAnalyzers>
+    <ApplicationId>com.example.appbundlename</ApplicationId>
+    <ApplicationTitle>CushtyMaui-App1</ApplicationTitle>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <!-- The app is a desktop program too; here only its pages are used. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Its fonts, images and raw files are served from the site's root, by name. -->
+    <ProjectReference Include="../CushtyMaui-App1/CushtyMaui-App1.csproj" AdditionalProperties="CushtyMauiCopyResources=false" />
+    <MauiFont Include="../CushtyMaui-App1/Resources/Fonts/*.ttf;../CushtyMaui-App1/Resources/Fonts/*.otf" />
+    <MauiImage Include="../CushtyMaui-App1/Resources/Images/**" />
+    <MauiAsset Include="../CushtyMaui-App1/Resources/Raw/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <PackageReference Include="CushtyMaui" Version="CUSHTY_VERSION" />
+  </ItemGroup>
+</Project>

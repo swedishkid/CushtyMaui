@@ -13,4 +13,8 @@
   <ItemGroup Condition="'$(Ios)' == 'true'">
     <PartialAppManifest Include="$(MSBuildThisFileDirectory)ios.plist" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(Web)' == 'true'">
+    <TargetFramework>net11.0-browser</TargetFramework>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WebAssembly" Condition="'$(Web)' == 'true'" />
 </Project>

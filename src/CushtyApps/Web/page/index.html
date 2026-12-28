@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>App</title>
+  <style>
+    :root { color-scheme: light dark; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #status { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; font: 15px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <canvas id="app"></canvas>
+  <div id="status" role="status">Loading…</div>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net11.0;net11.0-browser</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -10,10 +10,20 @@
     <CushtyUsings>false</CushtyUsings>
     <!-- CushtyUI's analyzers check hand-written pages; a backend describing another framework's views isn't one. -->
     <CushtyAnalyzers>false</CushtyAnalyzers>
+    <!-- The newest Platform.Maui.Web, for a browser, is a prerelease. A package isn't meant to depend on one. -->
+    <NoWarn>$(NoWarn);NU5104</NoWarn>
     <PackageId>CushtyMaui</PackageId>
-    <Description>Renders .NET MAUI apps with CushtyUI, on Windows, Linux and macOS.</Description>
-    <PackageTags>maui;cushtyui;ui;desktop</PackageTags>
+    <Description>Renders .NET MAUI apps with CushtyUI, on Windows, Linux and macOS, and with HTML in a browser.</Description>
+    <PackageTags>maui;cushtyui;ui;desktop;web;wasm</PackageTags>
   </PropertyGroup>
+  <!-- In a browser MAUI's views are HTML elements, made by Platform.Maui.Web: CushtyUI's package has no browser host.
+       The rest of the library is built for it too, as an app's own assembly, made for net11.0, refers to it. -->
+  <ItemGroup Condition="$(TargetFramework.EndsWith('-browser'))">
+    <PackageReference Include="Platform.Maui.Web" Version="0.9.6-beta" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.EndsWith('-browser'))">
+    <Compile Remove="Web/**" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CushtyUI" Version="0.2.0" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />

@@ -13,6 +13,15 @@
   <ItemGroup Condition="'$(Ios)' == 'true'">
     <PartialAppManifest Include="$(MSBuildThisFileDirectory)ios.plist" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(Web)' == 'true'">
+    <TargetFramework>net11.0-browser</TargetFramework>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WebAssembly" Condition="'$(Web)' == 'true'" />
+  <!-- The package brings these to an app that references it; a project reference needs the import. -->
+  <PropertyGroup>
+    <CushtyWebPage>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '../../src/CushtyApps/Web/page'))</CushtyWebPage>
+  </PropertyGroup>
+  <Import Project="../../src/CushtyApps/buildTransitive/CushtyApps.targets" />
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/CushtyApps/CushtyApps.csproj" />
     <Using Include="CushtyApps" />

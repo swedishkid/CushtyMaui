@@ -9,6 +9,10 @@ CushtyUI draws them on the GPU, on Windows, Linux, macOS and iOS. README.md has 
 - `CushtyMaui-App1.iOS`: runs the same pages on iOS. `NeutralMaui.targets` keeps MAUI's own iOS views out: leave it,
   and keep its versions the same as `Microsoft.Maui.Controls` in the app.
 <!--#endif -->
+<!--#if (web) -->
+- `CushtyMaui-App1.Web`: runs the same pages in a browser, where they are HTML elements and CushtyUI draws nothing.
+  Its `wwwroot/index.html` has the page's title and icon.
+<!--#endif -->
 
 Write ordinary MAUI. Don't write CushtyUI pages (`App.Render()`, `[Command]`): CushtyUI's calls are only for drawing a
 control of your own, below.
@@ -23,6 +27,19 @@ control of your own, below.
    click` says all those two take.
 3. Before you finish: `--ask 'sweep'` checks every size, light and dark, and `--ask 'theme light; shot shot.png'` takes
    a picture: look at it. For a phone, `--ask 'size 390 844; check; shot phone.png'`.
+<!--#if (web) -->
+
+## The web
+
+The loop above checks the desktop's drawing, not the website: after changing a page, look at it in a browser too.
+
+- `dotnet run --project CushtyMaui-App1.Web` prints the site's address and keeps running. Open it, and read its console.
+- A control of your own (below) shows a note in its place there. Give the web a version made of MAUI's own views, picked
+  with `OperatingSystem.IsBrowser()`.
+- One thread: never `.Result` or `.Wait()`. Requests go through the browser, so another site has to allow them (CORS).
+- Files are kept in memory, and are gone when the page is reloaded.
+- Give every binding an `x:DataType`: a published site leaves out properties that are only looked up by name.
+<!--#endif -->
 
 ## What differs from MAUI on a phone or Windows
 

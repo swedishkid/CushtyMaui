@@ -1,10 +1,10 @@
 {
   "$schema": "http://json.schemastore.org/template",
   "author": "Kasper Eklander",
-  "classifications": ["Desktop", "iOS", "CushtyUI"],
+  "classifications": ["Desktop", "iOS", "Web", "CushtyUI"],
   "identity": "CushtyMaui.FileApp",
-  "name": "CushtyUI app of one file (desktop and iOS)",
-  "description": "A CushtyUI app in a single C# file, which runs in a desktop window or on iOS.",
+  "name": "CushtyUI app of one file (desktop, iOS and web)",
+  "description": "A CushtyUI app in a single C# file, which runs in a desktop window, on iOS or in a browser.",
   "shortName": "cushty-file",
   "tags": { "language": "C#", "type": "solution" },
   "sourceName": "CushtyFile-App1",

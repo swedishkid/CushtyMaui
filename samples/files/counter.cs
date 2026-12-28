@@ -1,5 +1,6 @@
 // dotnet run --no-cache counter.cs                  a window on the desktop
 // dotnet run --no-cache counter.cs -p:Ios=true      the iOS simulator
+// dotnet run --no-cache counter.cs -p:Web=true      a page in a browser
 return CushtyApp.Run<Counter>("Counter");
 
 public sealed partial class Counter : App

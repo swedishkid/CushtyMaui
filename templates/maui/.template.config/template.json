@@ -1,10 +1,10 @@
 {
   "$schema": "http://json.schemastore.org/template",
   "author": "Kasper Eklander",
-  "classifications": ["MAUI", "Desktop", "iOS", "CushtyUI"],
+  "classifications": ["MAUI", "Desktop", "iOS", "Web", "CushtyUI"],
   "identity": "CushtyMaui.App",
-  "name": "CushtyMaui app (desktop and iOS)",
-  "description": "A .NET MAUI app drawn by CushtyUI on Windows, Linux, macOS and iOS.",
+  "name": "CushtyMaui app (desktop, iOS and web)",
+  "description": "A .NET MAUI app drawn by CushtyUI on Windows, Linux, macOS and iOS, and with HTML in a browser.",
   "shortName": "cushtymaui",
   "tags": { "language": "C#", "type": "solution" },
   "sourceName": "CushtyMaui-App1",
@@ -12,6 +12,7 @@
   "preferNameDirectory": true,
   "symbols": {
     "ios": { "type": "parameter", "datatype": "bool", "defaultValue": "true", "description": "Add a project that runs the app on iOS. It needs a Mac to build." },
+    "web": { "type": "parameter", "datatype": "bool", "defaultValue": "true", "description": "Add a project that runs the app in a browser." },
     "cushtyVersion": { "type": "parameter", "datatype": "string", "defaultValue": "0.0.0-stamped", "replaces": "CUSHTY_VERSION", "description": "The version of the CushtyMaui packages." },
     "appNamespace": { "type": "derived", "valueSource": "name", "valueTransform": "safe_namespace", "replaces": "AppNamespace" },
     "bundleName": { "type": "derived", "valueSource": "name", "valueTransform": "bundleName", "replaces": "appbundlename" }
@@ -20,7 +21,7 @@
     "bundleName": { "identifier": "chain", "steps": ["lowerCaseInvariant", "lettersAndDigits"] },
     "lettersAndDigits": { "identifier": "replace", "pattern": "[^a-z0-9]", "replacement": "" }
   },
-  "sources": [ { "modifiers": [ { "condition": "(!ios)", "exclude": ["CushtyMaui-App1.iOS/**"] } ] } ],
+  "sources": [ { "modifiers": [ { "condition": "(!ios)", "exclude": ["CushtyMaui-App1.iOS/**"] }, { "condition": "(!web)", "exclude": ["CushtyMaui-App1.Web/**"] } ] } ],
   "SpecialCustomOperations": {
     "**/*.slnx": { "operations": [ { "type": "conditional", "configuration": { "style": "block", "startToken": "<!--", "endToken": "-->", "pseudoEndToken": "-- >", "keywordPrefix": "#", "trim": true, "wholeLine": true } } ] },
     "**/README.md": { "operations": [ { "type": "conditional", "configuration": { "style": "block", "startToken": "<!--", "endToken": "-->", "pseudoEndToken": "-- >", "keywordPrefix": "#", "trim": true, "wholeLine": true } } ] },

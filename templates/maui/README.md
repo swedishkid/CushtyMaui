@@ -15,6 +15,16 @@ dotnet run --project CushtyMaui-App1.iOS    # the iOS simulator
 The iOS app needs a Mac with Xcode, and the workload from `dotnet workload install ios`. Change `ApplicationId` in its
 project before giving it to others.
 <!--#endif -->
+<!--#if (web) -->
+
+```bash
+dotnet run --project CushtyMaui-App1.Web    # a website: open the address it prints
+```
+
+In a browser the pages are HTML elements, made by [Platform.Maui.Web](https://github.com/shinyorg/mauiplatforms), not
+drawn by CushtyUI: the look differs a little from the desktop's. That package is a prerelease. The page's title and icon
+are set in `CushtyMaui-App1.Web/wwwroot/index.html`.
+<!--#endif -->
 
 Fonts, images and raw files go in `CushtyMaui-App1/Resources/Fonts`, `Images` and `Raw`.
 
@@ -46,6 +56,21 @@ That makes a `.ipa` in `publish/ios`: with an *Apple Distribution* certificate a
 TestFlight or the App Store with Apple's Transporter app, which also asks for an app icon. To see that it builds before
 you have a certificate, put `-p:EnableCodeSigning=false` in place of the two `Codesign` settings; that one can't be
 installed. Try the app on a real device before you give it to others: CushtyApps has been run only in the simulator.
+<!--#endif -->
+<!--#if (web) -->
+
+**For the web**, as a folder of plain files:
+
+```bash
+dotnet publish CushtyMaui-App1.Web -o publish/web
+```
+
+Put what is in `publish/web/wwwroot` on any web host: it needs no .NET. The host has to send `.wasm` files as
+`application/wasm`, and the first visit is much faster if it sends the `.br` or `.gz` files that are beside them. For a
+site in a folder of its address (`example.com/myapp/`), add `<base href="/myapp/" />` to the `<head>` of `index.html`.
+
+A published site leaves out code nothing refers to, so give bindings an `x:DataType`: one that looks its property up by
+name at run time may not find it.
 <!--#endif -->
 
 An app you give to others contains CushtyUI: include its

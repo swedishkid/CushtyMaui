@@ -1,0 +1,54 @@
+<Project>
+  <!-- CushtyUI's package gives an app its usings, words and settings from CushtyUI.App.targets, but leaves a browser app
+       out. These are the ones such an app needs, as they are there. -->
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true' and '$(OutputType)' == 'Exe' and '$(CushtyUsings)' != 'false'">
+    <Using Include="CushtyUI" />
+    <Using Include="CushtyUI.Platform" />
+    <Using Include="CushtyUI.Text" />
+    <Using Include="CushtyUI.Text.FreeType" />
+    <Using Include="CushtyUI.Hosting" />
+    <Using Include="CushtyUI.Imaging" />
+    <Using Include="CushtyUI.Element&lt;CushtyUI.Command&gt;" Alias="Element" />
+    <Using Include="CushtyUI.Container&lt;CushtyUI.Command&gt;" Alias="Container" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true'">
+    <CushtyStrings Condition="'$(CushtyStrings)' == ''">Strings</CushtyStrings>
+    <CushtySourceLanguage Condition="'$(CushtySourceLanguage)' == ''">en</CushtySourceLanguage>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true' and '$(OutputType)' == 'Exe'">
+    <AdditionalFiles Include="$(CushtyStrings)/*.txt" CushtyStrings="$(CushtyStrings)" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="CushtyStrings" />
+    <CompilerVisibleProperty Include="CushtySourceLanguage" />
+    <!-- Left out of the download: the tools a desktop app is driven with, and the desktop's shaders. -->
+    <RuntimeHostConfigurationOption Include="CushtyUI.DevTools" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="CushtyUI.Shaders.Dxbc" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="CushtyUI.Shaders.Dxil" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="CushtyUI.Shaders.Msl" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="CushtyUI.Shaders.Glsl" Value="false" Trim="true" />
+  </ItemGroup>
+
+  <!-- Adds the page a web app runs in to its site: index.html, main.mjs and CushtyUI's scripts. A file of the same name
+       in the app's own wwwroot folder is used in its place. -->
+  <PropertyGroup>
+    <CushtyWebPage Condition="'$(CushtyWebPage)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'web'))</CushtyWebPage>
+  </PropertyGroup>
+  <Target Name="CushtyAddWebPage" AfterTargets="ResolveProjectStaticWebAssets"
+          Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true' and '$(OutputType)' == 'Exe'">
+    <ItemGroup>
+      <_CushtyWebFile Include="$(CushtyWebPage)**" />
+      <_CushtyWebFile Update="@(_CushtyWebFile)">
+        <RelativePath>$([System.String]::Copy('%(RecursiveDir)%(Filename)%(Extension)').Replace('\', '/'))</RelativePath>
+        <ContentRoot>$(CushtyWebPage)</ContentRoot>
+      </_CushtyWebFile>
+      <_CushtyWebFile Remove="@(_CushtyWebFile)" Condition="Exists('$(MSBuildProjectDirectory)/wwwroot/%(RelativePath)')" />
+    </ItemGroup>
+    <DefineStaticWebAssets CandidateAssets="@(_CushtyWebFile)" SourceType="Discovered" SourceId="$(PackageId)"
+                           ContentRoot="$(CushtyWebPage)" BasePath="/">
+      <Output TaskParameter="Assets" ItemName="StaticWebAsset" />
+      <Output TaskParameter="Assets" ItemName="_CushtyWebAsset" />
+    </DefineStaticWebAssets>
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(_CushtyWebAsset)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+  </Target>
+</Project>

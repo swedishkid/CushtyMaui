@@ -3,4 +3,7 @@
   <!--#if (ios) -->
   <Project Path="CushtyMaui-App1.iOS/CushtyMaui-App1.iOS.csproj" />
   <!--#endif -->
+  <!--#if (web) -->
+  <Project Path="CushtyMaui-App1.Web/CushtyMaui-App1.Web.csproj" />
+  <!--#endif -->
 </Solution>

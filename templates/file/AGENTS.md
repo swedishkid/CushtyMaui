@@ -1,7 +1,7 @@
 # CushtyFile-App1
 
 An app on [CushtyUI](https://github.com/Geevo/CushtyUI): drawn on the GPU, all of it in `CushtyFile-App1.cs`, run in a
-window on the desktop or on iOS by [CushtyApps](https://github.com/swedishkid/CushtyMaui). README.md has the commands
+window on the desktop, on iOS or in a browser by [CushtyApps](https://github.com/swedishkid/CushtyMaui). README.md has the commands
 to run and publish it.
 
 CushtyUI's own references are in `docs`. Search them rather than reading them whole:
@@ -18,7 +18,7 @@ the top of the `.cs` file (`#:package Name@1.0.0`, `#:property Name=value`), or 
 
 1. `dotnet run CushtyFile-App1.cs -- --headless -c 'check'` builds the app, runs commands in a window you can't see and
    prints their answer. Do it after every edit. The references write `--ask` for this; an app of one file doesn't have
-   it. A `CUSHTYnnn` error says what to write instead: do that. After an iOS build, add `--no-cache` before the file.
+   it. A `CUSHTYnnn` error says what to write instead: do that. After an iOS or web build, add `--no-cache` before the file.
 2. Commands go together with `;`: `-c 'click "More" button; typeinto "Your name" "Ada"; expect "Hello, Ada!" present'`.
    `check` prints one line a problem with `file:line` and the fix. `find "More"` says where an element is and which line
    made it. `help` is one screen, `help expect click` says all those two take.
@@ -73,6 +73,15 @@ public sealed partial class AppClass : App          // partial: [Command] method
   `JsonSerializer.Serialize(data, MyJson.Default.MyData)`), in
   `Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CushtyFile-App1")`. Let an
   environment variable move that folder, so headless runs keep their data out of the real one.
+
+## The web
+
+- `dotnet run --no-cache CushtyFile-App1.cs -p:Web=true` prints the site's address and keeps running. The same `Render()`
+  is drawn there the same way, so step 1's checks hold for it. Open the page once at the end, and read its console.
+- Files are kept in memory, and are gone when the page is reloaded. Requests go through the browser, so another site
+  has to allow them (CORS).
+- One thread: never `.Result` or `.Wait()`, and no long work in a command without an `await`.
+- File dialogs, web views and several windows are for the desktop. Text is in the browser's own fonts.
 
 ## iOS
 

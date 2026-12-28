@@ -6,10 +6,12 @@ A [CushtyUI](https://github.com/Geevo/CushtyUI) app of one file, run by
 ```bash
 dotnet run --no-cache CushtyFile-App1.cs                  # a window on the desktop
 dotnet run --no-cache CushtyFile-App1.cs -p:Ios=true      # the iOS simulator
+dotnet run --no-cache CushtyFile-App1.cs -p:Web=true      # a website: open the address it prints
 ```
 
-Keep `--no-cache` when changing between the two, or `dotnet run` may start the other one's build. The iOS app needs a
-Mac with Xcode, and the workload from `dotnet workload install ios`.
+Keep `--no-cache` when changing between them, or `dotnet run` may start another one's build. The iOS app needs a Mac with
+Xcode, and the workload from `dotnet workload install ios`. The website needs no workload: CushtyUI draws it on a canvas,
+with WebGPU or WebGL 2.
 
 ## Publish it
 
@@ -38,6 +40,19 @@ That makes a `.ipa` in `publish/ios`: with an *Apple Distribution* certificate a
 TestFlight or the App Store with Apple's Transporter app, which also asks for an app icon. To see that it builds before
 you have a certificate, put `-p:EnableCodeSigning=false` in place of the two `Codesign` settings; that one can't be
 installed. Try the app on a real device before you give it to others: CushtyApps has been run only in the simulator.
+
+**For the web**, as a folder of plain files:
+
+```bash
+dotnet publish --no-cache CushtyFile-App1.cs -p:Web=true -o publish/web
+```
+
+Put what is in `publish/web/wwwroot` on any web host: it needs no .NET. The host has to send `.wasm` files as
+`application/wasm`, and the first visit is much faster if it sends the `.br` or `.gz` files that are beside them.
+
+To change the page round the app, its icon for one, put an `index.html` of your own in a `wwwroot` folder beside the `.cs`
+file. Start from the package's, `~/.nuget/packages/cushtyapps/CUSHTY_VERSION/web/index.html`. Other files in `wwwroot`
+become part of the site too.
 
 An app you give to others contains CushtyUI: include its
 [notices](https://github.com/Geevo/CushtyUI/blob/main/THIRD-PARTY-NOTICES.md).

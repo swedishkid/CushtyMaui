@@ -4,8 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <PackageId>CushtyMaui.Templates</PackageId>
     <Title>CushtyMaui templates</Title>
-    <Description>dotnet new templates for apps drawn by CushtyUI on the desktop and iOS: a .NET MAUI app, and an app of a single C# file.</Description>
-    <PackageTags>dotnet-new;templates;maui;cushtyui;ios;desktop</PackageTags>
+    <Description>dotnet new templates for apps drawn by CushtyUI, for the desktop, iOS and the web: a .NET MAUI app, and an app of a single C# file.</Description>
+    <PackageTags>dotnet-new;templates;maui;cushtyui;ios;desktop;web;wasm</PackageTags>
     <PackageType>Template</PackageType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <EnableDefaultItems>false</EnableDefaultItems>

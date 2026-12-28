@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net11.0;net11.0-ios</TargetFrameworks>
+    <TargetFrameworks>net11.0;net11.0-ios;net11.0-browser</TargetFrameworks>
     <SupportedOSPlatformVersion Condition="$(TargetFramework.EndsWith('-ios'))">18.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -8,20 +8,29 @@
     <CushtyUsings>false</CushtyUsings>
     <CushtyAnalyzers>false</CushtyAnalyzers>
     <PackageId>CushtyApps</PackageId>
-    <Description>Runs a CushtyUI app from a single C# file, on the desktop or in the iOS simulator.</Description>
-    <PackageTags>cushtyui;ui;ios;desktop</PackageTags>
+    <Description>Runs a CushtyUI app from a single C# file, on the desktop, in the iOS simulator or in a browser.</Description>
+    <PackageTags>cushtyui;ui;ios;desktop;web;wasm</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CushtyUI" Version="[0.2.0]" PrivateAssets="none" />
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <ItemGroup Condition="$(TargetFramework.EndsWith('-ios'))">
-    <!-- CushtyUI has no iOS host and keeps what one needs (its Metal renderer, its compositor) to itself, so this
-         reads its internals. They may change in any release: hence the exact version above. -->
+  <ItemGroup Condition="$(TargetFramework.EndsWith('-ios')) or $(TargetFramework.EndsWith('-browser'))">
+    <!-- CushtyUI has no iOS host, and its package leaves out its browser one: Web/CushtyUI.Web and Web/page/_content
+         are that, from the same version's source, with OnTouch added. Both read CushtyUI's internals (its renderers, its
+         compositor), which may change in any release: hence the exact version above. -->
     <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
     <Publicize Include="CushtyUI;CushtyUI.Core;CushtyUI.Platform" IncludeCompilerGeneratedMembers="false" />
   </ItemGroup>
   <ItemGroup Condition="!$(TargetFramework.EndsWith('-ios'))">
     <Compile Remove="iOS/**" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.EndsWith('-browser'))">
+    <Compile Remove="Web/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The page a web app runs in, and the targets that add it to the app's site. -->
+    <None Include="Web/page/**" Pack="true" PackagePath="web/" />
+    <None Include="buildTransitive/CushtyApps.targets" Pack="true" PackagePath="buildTransitive/" />
   </ItemGroup>
 </Project>

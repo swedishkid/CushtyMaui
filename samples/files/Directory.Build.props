@@ -1,8 +1,12 @@
 <Project>
   <!-- What every app of one file in this folder shares. The property Ios=true builds it for the iOS simulator instead
-       of the desktop: README.md has the commands. -->
+       of the desktop, and Web=true for a browser: README.md has the commands. -->
   <PropertyGroup>
     <TargetFramework Condition="'$(Ios)' == 'true'">net11.0-ios</TargetFramework>
+    <TargetFramework Condition="'$(Web)' == 'true'">net11.0-browser</TargetFramework>
     <PublishAot>false</PublishAot>
   </PropertyGroup>
+  <!-- An app of one file is built with Microsoft.NET.Sdk. This adds what a web app needs to it; the rest is in
+       Directory.Build.targets. -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.WebAssembly" Condition="'$(Web)' == 'true'" />
 </Project>
