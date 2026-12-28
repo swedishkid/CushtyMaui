@@ -1,6 +1,6 @@
 name: Publish NuGet packages
 
-# Publishes the version in src/Directory.Build.props. A push that doesn't change it publishes nothing.
+# Every push to main publishes a new version, which GitVersion works out from the commit messages.
 on:
   push:
     branches: [main]
@@ -24,19 +24,58 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
+      - name: Reject no-bump directives
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          if git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            range="${BEFORE_SHA}..${CURRENT_SHA}"
+          else
+            range="${CURRENT_SHA}"
+          fi
+
+          if git log --format=%B "$range" |
+            grep -Eiq '(^|[[:space:]])\+semver:[[:space:]]*(none|skip)($|[[:space:]])'; then
+            echo "::error::+semver: skip and +semver: none are not allowed on main because every commit must produce a new package version."
+            exit 1
+          fi
+      - name: Install GitVersion
+        run: dotnet tool install --tool-path "$RUNNER_TEMP/gitversion" GitVersion.Tool --version 5.12.0
+      - name: Determine version
+        id: gitversion
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          version="$("$RUNNER_TEMP/gitversion/dotnet-gitversion" /output json /showvariable SemVer /verbosity Quiet)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::GitVersion gave no usable version: '$version'"
+            exit 1
+          fi
+          echo "Version $version"
+          echo "semVer=$version" >> "$GITHUB_OUTPUT"
       - name: Install the iOS workload
         run: dotnet workload install ios
       - name: Test
         run: dotnet test tests/CushtyMaui.Tests --configuration Release
       - name: Pack
+        env:
+          VERSION: ${{ steps.gitversion.outputs.semVer }}
         run: |
-          for project in CushtyMaui CushtyApps; do
-            dotnet pack "src/$project" --configuration Release \
-              -p:ContinuousIntegrationBuild=true --output artifacts/packages
+          for project in src/CushtyMaui src/CushtyApps templates; do
+            dotnet pack "$project" --configuration Release \
+              -p:ContinuousIntegrationBuild=true -p:Version="$VERSION" --output artifacts/packages
           done
+      - name: Try the templates
+        env:
+          VERSION: ${{ steps.gitversion.outputs.semVer }}
+        run: tests/templates.sh artifacts/packages "$VERSION"
       - name: Authenticate to NuGet.org
         uses: NuGet/login@v1
         id: nuget-login
@@ -48,8 +87,8 @@ jobs:
         run: |
           shopt -s nullglob
           packages=(artifacts/packages/*.nupkg)
-          if (( ${#packages[@]} != 2 )); then
-            echo "::error::Expected 2 packages, found ${#packages[@]}."
+          if (( ${#packages[@]} != 3 )); then
+            echo "::error::Expected 3 packages, found ${#packages[@]}."
             exit 1
           fi
           for package in "${packages[@]}"; do

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>
+    <SupportedOSPlatformVersion>18.0</SupportedOSPlatformVersion>
+    <AssemblyName>CushtyMaui-App1iOS</AssemblyName>
+    <RootNamespace>AppNamespace.iOS</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <CushtyUsings>false</CushtyUsings>
+    <CushtyAnalyzers>false</CushtyAnalyzers>
+    <PublishAot>false</PublishAot>
+    <ApplicationId>com.example.appbundlename</ApplicationId>
+    <ApplicationTitle>CushtyMaui-App1</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- .NET for iOS asks for one exact Xcode; the next minor version builds these too. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <!-- The app is a desktop program too; here only its pages are used. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CushtyMaui" Version="CUSHTY_VERSION" />
+    <PackageReference Include="CushtyApps" Version="CUSHTY_VERSION" />
+    <!-- An iOS bundle may hold no folder named Resources, so its fonts and images go in Fonts and Images. -->
+    <ProjectReference Include="../CushtyMaui-App1/CushtyMaui-App1.csproj" AdditionalProperties="CushtyMauiCopyResources=false" />
+    <BundleResource Include="../CushtyMaui-App1/Resources/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <PartialAppManifest Include="ios.plist" />
+  </ItemGroup>
+  <Import Project="NeutralMaui.targets" />
+</Project>

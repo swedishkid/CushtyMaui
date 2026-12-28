@@ -5,7 +5,17 @@ navigation, and CushtyUI draws them, in one GPU-rendered look on Windows, Linux 
 
 It is a set of MAUI handlers, so an app targets plain `net11.0` and needs no MAUI workload.
 
-## Use it
+## Start an app
+
+```bash
+dotnet new install CushtyMaui.Templates
+dotnet new cushtymaui -n MyApp        # a .NET MAUI app: a desktop project and an iOS project
+dotnet new cushty-file -n MyApp       # a CushtyUI app in a single C# file, for both
+```
+
+Each app has a README with the commands to run it.
+
+## Add it to an app
 
 ```xml
 <PropertyGroup>
@@ -119,7 +129,14 @@ with text measured by the engine that draws it. Each handler then describes its 
 
 ```bash
 dotnet test tests/CushtyMaui.Tests
+tests/templates.sh <folder with the packages> <their version>      # makes and builds an app from each template
 ```
+
+## Releases
+
+Every push to `main` publishes the three packages to nuget.org, with a version GitVersion works out from the commit messages:
+`feat:` raises the minor version, `!` or a `BREAKING CHANGE:` footer the major, and anything else the patch.
+`+semver: skip` and `+semver: none` are refused, as every commit needs a version of its own.
 
 ## License
 

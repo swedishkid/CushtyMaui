@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../src/Directory.Build.props" />
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PackageId>CushtyMaui.Templates</PackageId>
+    <Title>CushtyMaui templates</Title>
+    <Description>dotnet new templates for apps drawn by CushtyUI on the desktop and iOS: a .NET MAUI app, and an app of a single C# file.</Description>
+    <PackageTags>dotnet-new;templates;maui;cushtyui;ios;desktop</PackageTags>
+    <PackageType>Template</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128;NU5110;NU5111</NoWarn>
+    <!-- Keeps the templates' files whose names start with a dot. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddTemplates</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- An app starts on the version of the packages its template was published with. -->
+  <Target Name="AddTemplates">
+    <ItemGroup>
+      <TemplateConfig Include="*/.template.config/template.json" />
+      <TemplateFile Include="maui/**;file/**" Exclude="**/bin/**;**/obj/**;@(TemplateConfig)" />
+      <TfmSpecificPackageFile Include="@(TemplateFile)" PackagePath="content/%(TemplateFile.Identity)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)%(TemplateConfig.Identity)" Overwrite="true"
+                      Lines="$([System.IO.File]::ReadAllText('%(TemplateConfig.FullPath)').Replace('0.0.0-stamped', '$(PackageVersion)').Replace(';', '%3B'))" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(IntermediateOutputPath)%(TemplateConfig.Identity)" PackagePath="content/%(TemplateConfig.Identity)" />
+    </ItemGroup>
+  </Target>
+</Project>

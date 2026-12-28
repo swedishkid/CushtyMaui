@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AppNamespace.MainPage"
+             Title="Home">
+    <VerticalStackLayout Padding="24" Spacing="16" MaximumWidthRequest="480">
+        <Label Text="Hello from MAUI, drawn by CushtyUI" FontSize="24" FontAttributes="Bold"
+               SemanticProperties.HeadingLevel="Level1" />
+        <Entry x:Name="NameEntry" Placeholder="Your name" />
+        <Label Text="{Binding Text, Source={x:Reference NameEntry}, StringFormat='Name: {0}', x:DataType=Entry}" />
+        <Button x:Name="CountButton" Text="Click me" Clicked="OnCountClicked" />
+    </VerticalStackLayout>
+</ContentPage>

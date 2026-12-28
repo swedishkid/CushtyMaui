@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CushtyMaui-App1/CushtyMaui-App1.csproj" />
+  <!--#if (ios) -->
+  <Project Path="CushtyMaui-App1.iOS/CushtyMaui-App1.iOS.csproj" />
+  <!--#endif -->
+</Solution>
