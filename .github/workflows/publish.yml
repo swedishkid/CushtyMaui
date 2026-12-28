@@ -85,6 +85,7 @@ jobs:
       - name: Publish to NuGet.org
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ steps.gitversion.outputs.semVer }}
         run: |
           shopt -s nullglob
           packages=(artifacts/packages/*.nupkg)
@@ -92,8 +93,30 @@ jobs:
             echo "::error::Expected 3 packages, found ${#packages[@]}."
             exit 1
           fi
+          {
+            echo "## NuGet packages $VERSION"
+            echo
+            echo "| Package | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
           for package in "${packages[@]}"; do
-            dotnet nuget push "$package" \
+            id="$(basename "$package" ".$VERSION.nupkg")"
+            link="[$id $VERSION](https://www.nuget.org/packages/$id/$VERSION)"
+            if ! output="$(dotnet nuget push "$package" \
               --source "https://api.nuget.org/v3/index.json" \
-              --api-key "$NUGET_API_KEY" --skip-duplicate
+              --api-key "$NUGET_API_KEY" --skip-duplicate 2>&1)"; then
+              echo "$output"
+              echo "| $id $VERSION | ❌ Not published |" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "$output"
+            if grep -q "Your package was pushed" <<< "$output"; then
+              echo "| $link | ✅ Published |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $link | Already on nuget.org |" >> "$GITHUB_STEP_SUMMARY"
+            fi
           done
+          {
+            echo
+            echo "nuget.org checks new packages first, so a link can show \"not found\" for a while."
+          } >> "$GITHUB_STEP_SUMMARY"
