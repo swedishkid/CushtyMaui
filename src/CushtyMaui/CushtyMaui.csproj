@@ -11,9 +11,8 @@
     <!-- CushtyUI's analyzers check hand-written pages; a backend describing another framework's views isn't one. -->
     <CushtyAnalyzers>false</CushtyAnalyzers>
     <PackageId>CushtyMaui</PackageId>
-    <Version>0.1.0</Version>
     <Description>Renders .NET MAUI apps with CushtyUI, on Windows, Linux and macOS.</Description>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>maui;cushtyui;ui;desktop</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CushtyUI" Version="0.2.0" />

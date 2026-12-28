@@ -1,0 +1,16 @@
+<Project>
+  <!-- What both packages share. -->
+  <PropertyGroup>
+    <!-- A push to main publishes this version, unless nuget.org has it already. -->
+    <Version>0.1.0</Version>
+    <Authors>Kasper Eklander</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/swedishkid/CushtyMaui</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/swedishkid/CushtyMaui</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE;$(MSBuildThisFileDirectory)../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+</Project>

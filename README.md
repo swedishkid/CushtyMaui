@@ -32,8 +32,7 @@ return CushtyMauiHost.Run(app);
 
 Fonts, images and raw files in `Resources/Fonts`, `Resources/Images` and `Resources/Raw` are copied beside the app.
 
-The package isn't on nuget.org. Make it with `dotnet pack src/CushtyMaui -c Release`, or reference the project as
-[the sample](samples/Gallery) does.
+[The sample](https://github.com/swedishkid/CushtyMaui/tree/main/samples/Gallery) is a complete app.
 
 ## Try the sample
 
@@ -121,3 +120,8 @@ with text measured by the engine that draws it. Each handler then describes its 
 ```bash
 dotnet test tests/CushtyMaui.Tests
 ```
+
+## License
+
+[MIT](https://github.com/swedishkid/CushtyMaui/blob/main/LICENSE). An app you give to others should also include
+[CushtyUI's notices](https://github.com/swedishkid/CushtyMaui/blob/main/THIRD-PARTY-NOTICES.md).

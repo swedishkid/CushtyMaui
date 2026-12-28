@@ -7,10 +7,13 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CushtyUsings>false</CushtyUsings>
     <CushtyAnalyzers>false</CushtyAnalyzers>
-    <IsPackable>false</IsPackable>
+    <PackageId>CushtyApps</PackageId>
+    <Description>Runs a CushtyUI app from a single C# file, on the desktop or in the iOS simulator.</Description>
+    <PackageTags>cushtyui;ui;ios;desktop</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CushtyUI" Version="[0.2.0]" PrivateAssets="none" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup Condition="$(TargetFramework.EndsWith('-ios'))">
     <!-- CushtyUI has no iOS host and keeps what one needs (its Metal renderer, its compositor) to itself, so this
