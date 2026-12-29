@@ -8,7 +8,6 @@ let imeComposing = false;
 let mirror = null;
 let moveStage = new Uint8Array(20 * 64);
 let lastRasterBytes = new Uint8Array(0);
-let scratchRaster = new Uint8Array(256 * 256);
 let quadStage = new Uint8Array(512 * 128);
 let transformStage = new Uint8Array(64 * 48);
 let glassStage = new Uint8Array(16 * 80);
@@ -261,16 +260,11 @@ export function drawFrame(
         gCount, glassSlice, lCount, liquidSlice, firstGlassQuad);
 }
 export function measureFont(fontId, size) { return runtime.measureFont(fontId, size); }
-export function measureCodepoint(fontId, size, cp) { return runtime.measureCodepoint(fontId, size, cp); }
-export function rasterizeCodepoint(fontId, cp, pixelSize, subpixelX) {
-    const info = runtime.rasterizeCodepoint(fontId, cp, pixelSize, subpixelX, scratchRaster);
-    if (!info) {
-        lastRasterBytes = new Uint8Array(0);
-        return null;
-    }
-
-    lastRasterBytes = scratchRaster.slice(0, info[0] * info[1]);
-    return info;
+export function measureCharacter(fontId, size, ch) { return runtime.measureCharacter(fontId, size, ch); }
+export function rasterizeCharacter(fontId, ch, pixelSize, subpixelX) {
+    const raster = runtime.rasterizeCharacter(fontId, ch, pixelSize, subpixelX);
+    lastRasterBytes = raster ? raster.bytes : new Uint8Array(0);
+    return raster ? raster.info : null;
 }
 export function takeRasterBytes() { return lastRasterBytes; }
 const CURSOR_MAP = {

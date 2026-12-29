@@ -2,7 +2,7 @@
 
 CushtyMaui and CushtyApps are under the MIT licence in `LICENSE`. They use CushtyUI as a package, and parts of their
 window hosts (`CushtyScreen.cs`, `CushtyWindow.cs`) follow CushtyUI's own. CushtyApps also holds CushtyUI's browser
-host, copied from its version 0.2.0 with touch input added (`src/CushtyApps/Web/CushtyUI.Web` and
+host, copied from its version 0.2.0 with touch input and emoji added (`src/CushtyApps/Web/CushtyUI.Web` and
 `src/CushtyApps/Web/page/_content`). All of it is under this licence:
 
 > MIT License

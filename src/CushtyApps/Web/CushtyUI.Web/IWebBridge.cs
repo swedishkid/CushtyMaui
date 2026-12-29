@@ -58,19 +58,21 @@ public interface IWebBridge
     /// <summary>Measures font metrics for a CSS font family + style at <paramref name="size"/> logical px.</summary>
     FontMetrics MeasureFont(FontId font, float size);
 
-    /// <summary>Measures the horizontal advance width (logical px) of a single Unicode scalar value.</summary>
-    float MeasureCodepoint(FontId font, float size, uint codepoint);
+    /// <summary>
+    /// Measures the horizontal advance width (logical px) of one character as a person sees it, which may be several
+    /// Unicode scalar values (an emoji with a skin tone, a flag).
+    /// </summary>
+    float MeasureCharacter(FontId font, float size, string character);
 
     /// <summary>
-    /// Rasterizes a single Unicode scalar value into <paramref name="destination"/> (8-bit coverage or BGRA8) and
-    /// returns its bitmap metrics. Returns <c>false</c> when the glyph has no visible ink (e.g. space).
+    /// Rasterizes one character: tightly packed 8-bit coverage, or premultiplied BGRA when it has colours of its own
+    /// (<see cref="WebGlyphMetrics.Color"/>). Returns <c>null</c> when it has no visible ink (e.g. space).
     /// </summary>
-    bool RasterizeCodepoint(
+    byte[]? RasterizeCharacter(
         FontId font,
-        uint codepoint,
+        string character,
         float pixelSize,
         float subpixelX,
-        Span<byte> destination,
         out WebGlyphMetrics metrics);
 
     /// <summary>Sets the browser pointer cursor on the canvas.</summary>

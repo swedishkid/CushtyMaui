@@ -13,5 +13,7 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <ProjectReference Include="../../src/CushtyMaui/CushtyMaui.csproj" />
+    <!-- The text part of CushtyApps' browser build, which has nothing of the browser in it. -->
+    <Compile Include="../../src/CushtyApps/Web/CushtyUI.Web/WebTextEngine.cs;../../src/CushtyApps/Web/CushtyUI.Web/IWebBridge.cs" LinkBase="Web" />
   </ItemGroup>
 </Project>

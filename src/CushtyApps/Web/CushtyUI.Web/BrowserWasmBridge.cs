@@ -101,29 +101,25 @@ public sealed partial class BrowserWasmBridge : IWebBridge
         return new FontMetrics((float)metrics[0], (float)metrics[1], (float)metrics[2]);
     }
 
-    public float MeasureCodepoint(FontId font, float size, uint codepoint) =>
-        (float)HostMeasureCodepoint(font.Value, size, (int)codepoint);
+    public float MeasureCharacter(FontId font, float size, string character) =>
+        (float)HostMeasureCharacter(font.Value, size, character);
 
-    public bool RasterizeCodepoint(
+    public byte[]? RasterizeCharacter(
         FontId font,
-        uint codepoint,
+        string character,
         float pixelSize,
         float subpixelX,
-        Span<byte> destination,
         out WebGlyphMetrics metrics)
     {
-        int[]? info = HostRasterizeCodepoint(font.Value, (int)codepoint, pixelSize, subpixelX);
+        int[]? info = HostRasterizeCharacter(font.Value, character, pixelSize, subpixelX);
         if (info == null || info.Length < 5 || info[0] <= 0 || info[1] <= 0)
         {
             metrics = default;
-            return false;
+            return null;
         }
 
-        byte[] bytes = HostTakeRasterBytes();
-        int count = Math.Min(bytes.Length, destination.Length);
-        bytes.AsSpan(0, count).CopyTo(destination);
         metrics = new WebGlyphMetrics(info[0], info[1], info[2], info[3], info[4] != 0);
-        return true;
+        return HostTakeRasterBytes();
     }
 
     public void SetCursor(PointerCursor cursor) => HostSetCursor(cursor.ToString());
@@ -207,11 +203,11 @@ public sealed partial class BrowserWasmBridge : IWebBridge
     [JSImport("measureFont", ModuleName)]
     private static partial double[] HostMeasureFont(int fontId, float size);
 
-    [JSImport("measureCodepoint", ModuleName)]
-    private static partial double HostMeasureCodepoint(int fontId, float size, int codepoint);
+    [JSImport("measureCharacter", ModuleName)]
+    private static partial double HostMeasureCharacter(int fontId, float size, string character);
 
-    [JSImport("rasterizeCodepoint", ModuleName)]
-    private static partial int[]? HostRasterizeCodepoint(int fontId, int codepoint, float pixelSize, float subpixelX);
+    [JSImport("rasterizeCharacter", ModuleName)]
+    private static partial int[]? HostRasterizeCharacter(int fontId, string character, float pixelSize, float subpixelX);
 
     [JSImport("takeRasterBytes", ModuleName)]
     private static partial byte[] HostTakeRasterBytes();

@@ -1310,14 +1310,14 @@ export class CushtyWebRuntime {
         return [ascent, descent, lineGap];
     }
 
-    measureCodepoint(fontId, sizePx, codepoint) {
+    measureCharacter(fontId, sizePx, ch) {
         const ctx = this.textCtx;
         ctx.font = this.cssFont(fontId, sizePx);
-        return ctx.measureText(String.fromCodePoint(codepoint)).width;
+        return ctx.measureText(ch).width;
     }
 
-    rasterizeCodepoint(fontId, codepoint, pixelSize, subpixelX, outBytes) {
-        const ch = String.fromCodePoint(codepoint);
+    // One character drawn in white: its coverage, or premultiplied BGRA if any of it came out in another colour (emoji).
+    rasterizeCharacter(fontId, ch, pixelSize, subpixelX) {
         if (ch.trim().length === 0) {
             return null;
         }
@@ -1345,12 +1345,29 @@ export class CushtyWebRuntime {
         ctx.fillText(ch, -left + subpixelX, top);
 
         const img = ctx.getImageData(0, 0, width, height).data;
-        const count = width * height;
-        for (let i = 0; i < count; i++) {
-            outBytes[i] = img[(i << 2) + 3];
+        // Faint pixels are left out: the canvas keeps too little of their colour to tell white from another.
+        let color = false;
+        for (let i = 0; i < img.length && !color; i += 4) {
+            color = img[i + 3] >= 64 && Math.min(img[i], img[i + 1], img[i + 2]) < 240;
         }
 
-        return [width, height, left, top, 0];
+        const count = width * height;
+        const bytes = new Uint8Array(color ? count * 4 : count);
+        if (color) {
+            for (let i = 0; i < img.length; i += 4) {
+                const alpha = img[i + 3];
+                bytes[i] = Math.round(img[i + 2] * alpha / 255);
+                bytes[i + 1] = Math.round(img[i + 1] * alpha / 255);
+                bytes[i + 2] = Math.round(img[i] * alpha / 255);
+                bytes[i + 3] = alpha;
+            }
+        } else {
+            for (let i = 0; i < count; i++) {
+                bytes[i] = img[(i << 2) + 3];
+            }
+        }
+
+        return { info: [width, height, left, top, color ? 1 : 0], bytes };
     }
 }
 

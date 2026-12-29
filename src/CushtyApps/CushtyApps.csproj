@@ -17,7 +17,7 @@
   </ItemGroup>
   <ItemGroup Condition="$(TargetFramework.EndsWith('-ios')) or $(TargetFramework.EndsWith('-browser'))">
     <!-- CushtyUI has no iOS host, and its package leaves out its browser one: Web/CushtyUI.Web and Web/page/_content
-         are that, from the same version's source, with OnTouch added. Both read CushtyUI's internals (its renderers, its
+         are that, from the same version's source, with OnTouch and emoji added. Both read CushtyUI's internals (its renderers, its
          compositor), which may change in any release: hence the exact version above. -->
     <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
     <Publicize Include="CushtyUI;CushtyUI.Core;CushtyUI.Platform" IncludeCompilerGeneratedMembers="false" />

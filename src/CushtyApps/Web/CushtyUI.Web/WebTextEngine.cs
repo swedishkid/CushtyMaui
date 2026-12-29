@@ -1,24 +1,31 @@
-using System.Text;
+using System.Globalization;
 using CushtyUI.Text;
 
 namespace CushtyUI.Web;
 
 /// <summary>
 /// Browser Canvas2D / OffscreenCanvas implementation of <see cref="ITextShaper"/> and <see cref="IGlyphRasterizer"/>
-/// over <see cref="IWebBridge"/>. Caches font metrics and per-codepoint advances in C# so warm frames allocate nothing
+/// over <see cref="IWebBridge"/>. Caches font metrics and per-character advances in C# so warm frames allocate nothing
 /// and avoid redundant JS interop calls.
 /// </summary>
 public sealed class WebTextEngine : ITextShaper, IGlyphRasterizer
 {
     private readonly IWebBridge _bridge;
     private readonly Dictionary<(FontId Font, int SizeTenths), FontMetrics> _metricsCache = new(32);
-    private readonly Dictionary<(FontId Font, int SizeTenths, uint Codepoint), float> _advanceCache = new(256);
-    private byte[] _rasterBuffer = new byte[128 * 128 * 4];
+    private readonly Dictionary<(FontId Font, int SizeTenths, ushort Glyph), float> _advanceCache = new(256);
+
+    // The browser has no glyph numbers to give, so each character met gets the next one. A Unicode value can't be the
+    // number: CushtyUI keeps 16 bits for it (see GlyphIds), and most emoji are above that.
+    private const ushort Unknown = 1;
+    private readonly List<string> _characters = ["", "\uFFFD"];
+    private readonly Dictionary<string, ushort> _glyphs = new(256) { ["\uFFFD"] = Unknown };
+    private readonly Dictionary<string, ushort>.AlternateLookup<ReadOnlySpan<char>> _glyphOf;
 
     public WebTextEngine(IWebBridge bridge)
     {
         ArgumentNullException.ThrowIfNull(bridge);
         _bridge = bridge;
+        _glyphOf = _glyphs.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 
     public int Growths { get; private set; }
@@ -51,20 +58,11 @@ public sealed class WebTextEngine : ITextShaper, IGlyphRasterizer
         for (int index = 0; index < text.Length;)
         {
             int cluster = index;
-            uint codepoint;
-            if (Rune.DecodeFromUtf16(text[index..], out Rune rune, out int consumed)
-                == System.Buffers.OperationStatus.Done)
-            {
-                codepoint = (uint)rune.Value;
-                index += consumed;
-            }
-            else
-            {
-                codepoint = text[index];
-                index++;
-            }
+            int length = CharacterLength(text[index..]);
+            ushort glyph = GetGlyph(text.Slice(index, length));
+            index += length;
 
-            float advance = GetAdvance(font, size, sizeKey, codepoint);
+            float advance = GetAdvance(font, size, sizeKey, glyph);
             if (glyphs.Length <= count)
             {
                 Array.Resize(ref glyphs, Math.Max(count + 16, glyphs.Length * 2));
@@ -73,7 +71,7 @@ public sealed class WebTextEngine : ITextShaper, IGlyphRasterizer
 
             glyphs[count++] = new ShapedGlyph
             {
-                Glyph = codepoint,
+                Glyph = glyph,
                 X = penX,
                 Y = 0f,
                 Advance = advance,
@@ -87,15 +85,9 @@ public sealed class WebTextEngine : ITextShaper, IGlyphRasterizer
 
     public bool TryRasterize(FontId font, uint glyph, float pixelSize, float subpixelX, out GlyphImage image)
     {
-        int maxSide = Math.Clamp((int)MathF.Ceiling(pixelSize * 2.5f) + 8, 32, 512);
-        int needed = maxSide * maxSide * 4;
-        if (_rasterBuffer.Length < needed)
-        {
-            _rasterBuffer = new byte[needed];
-            Growths++;
-        }
-
-        if (!_bridge.RasterizeCodepoint(font, glyph, pixelSize, subpixelX, _rasterBuffer, out WebGlyphMetrics metrics)
+        if (glyph >= _characters.Count
+            || _bridge.RasterizeCharacter(font, _characters[(int)glyph], pixelSize, subpixelX, out WebGlyphMetrics metrics)
+                is not { } pixels
             || metrics.Width <= 0
             || metrics.Height <= 0)
         {
@@ -103,11 +95,9 @@ public sealed class WebTextEngine : ITextShaper, IGlyphRasterizer
             return false;
         }
 
-        int bpp = metrics.Color ? 4 : 1;
-        int pitch = metrics.Width * bpp;
-        int byteCount = pitch * metrics.Height;
+        int pitch = metrics.Width * (metrics.Color ? 4 : 1);
         image = new GlyphImage(
-            _rasterBuffer.AsSpan(0, byteCount),
+            pixels,
             metrics.Width,
             metrics.Height,
             pitch,
@@ -117,15 +107,39 @@ public sealed class WebTextEngine : ITextShaper, IGlyphRasterizer
         return true;
     }
 
-    private float GetAdvance(FontId font, float size, int sizeKey, uint codepoint)
+    // How much of the text is its first character as a person sees it: a joined emoji is one, and so is a letter with
+    // its accents. Plain Latin letters, which nothing joins, are told apart without looking further.
+    private static int CharacterLength(ReadOnlySpan<char> text) =>
+        text.Length == 1 || (text[0] < 0x300 && text[1] < 0x300) ? 1 : StringInfo.GetNextTextElementLength(text);
+
+    private ushort GetGlyph(ReadOnlySpan<char> character)
     {
-        (FontId, int, uint) key = (font, sizeKey, codepoint);
+        if (_glyphOf.TryGetValue(character, out ushort glyph))
+        {
+            return glyph;
+        }
+
+        if (_characters.Count > ushort.MaxValue)
+        {
+            return Unknown;
+        }
+
+        string added = character.ToString();
+        glyph = (ushort)_characters.Count;
+        _characters.Add(added);
+        _glyphs[added] = glyph;
+        return glyph;
+    }
+
+    private float GetAdvance(FontId font, float size, int sizeKey, ushort glyph)
+    {
+        (FontId, int, ushort) key = (font, sizeKey, glyph);
         if (_advanceCache.TryGetValue(key, out float cached))
         {
             return cached;
         }
 
-        float advance = _bridge.MeasureCodepoint(font, size, codepoint);
+        float advance = _bridge.MeasureCharacter(font, size, _characters[glyph]);
         _advanceCache[key] = advance;
         return advance;
     }
