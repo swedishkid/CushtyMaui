@@ -26,9 +26,20 @@ public sealed class WebAppHost : IWebHost
     {
         private string _clipboard = "";
 
-        public void StartTextInput() => bridge.SetTextInputActive(true);
+        /// <summary>CushtyApps' addition: whether a field is being typed in.</summary>
+        public bool IsActive { get; private set; }
 
-        public void StopTextInput() => bridge.SetTextInputActive(false);
+        public void StartTextInput()
+        {
+            IsActive = true;
+            bridge.SetTextInputActive(true);
+        }
+
+        public void StopTextInput()
+        {
+            IsActive = false;
+            bridge.SetTextInputActive(false);
+        }
 
         public void SetTextInputArea(RectF area, float caretX) =>
             bridge.SetTextInputArea(area.X, area.Y, area.Width, area.Height, caretX);
@@ -177,6 +188,12 @@ public sealed class WebAppHost : IWebHost
         else if (nowSeconds >= _app.NextTimer(_ui))
         {
             _app.OnTimer(_ui);
+            if (_lifted)
+            {
+                WindowEvents.Deliver(_app, _ui, in s_leave);
+                _app.OnEventsHandled(_ui);
+            }
+
             _ui.Commit();
         }
 
@@ -245,6 +262,7 @@ public sealed class WebAppHost : IWebHost
         float dpr = MathF.Max(0.5f, scale);
         int pixelW = (int)MathF.Round(width * dpr);
         int pixelH = (int)MathF.Round(height * dpr);
+        bool shorter = height < _ui.Height;
 
         _ui.Width = width;
         _ui.Height = height;
@@ -255,6 +273,12 @@ public sealed class WebAppHost : IWebHost
         if (_started)
         {
             _app.OnResize(_ui);
+            if (shorter && _textInput.IsActive)
+            {
+                // CushtyApps' addition: a phone's keyboard came up, maybe over the field that is typed in.
+                _semantics?.ShowFocused();
+            }
+
             _ui.Commit();
             DrainCommands();
             _compositor.WriteSnapshot(_snapshot, _clock.Current);
@@ -265,6 +289,7 @@ public sealed class WebAppHost : IWebHost
 
     public void OnPointerMove(float x, float y)
     {
+        _lifted = false;
         var ev = new PlatformEvent { Kind = PlatformEventKind.PointerMove, X = x, Y = y };
         DispatchEvent(in ev);
     }
@@ -352,9 +377,14 @@ public sealed class WebAppHost : IWebHost
             return;
         }
 
-        var ev = new PlatformEvent { Kind = PlatformEventKind.TextInput };
-        ev.SetText(text);
-        DispatchEvent(in ev);
+        // CushtyApps' change: an event holds 64 characters, and dictation gives more.
+        for (int at = 0; at < text.Length;)
+        {
+            var ev = new PlatformEvent { Kind = PlatformEventKind.TextInput };
+            at += Math.Max(1, ev.SetText(text.AsSpan(at)));
+            ev.Continued = at < text.Length;
+            DispatchEvent(in ev);
+        }
     }
 
     public void OnTextEditing(string text, int caret)
@@ -386,12 +416,23 @@ public sealed class WebAppHost : IWebHost
         DispatchEvent(in ev);
     }
 
-    /// <summary>CushtyApps' addition: a finger, which CushtyUI makes taps and scrolling of.</summary>
+    /// <summary>CushtyApps' addition: a finger, which makes taps, scrolling and drags (<see cref="CushtyApps.TouchDrag"/>).</summary>
     public void OnTouch(PlatformEventKind kind, float x, float y)
     {
-        var ev = new PlatformEvent { Kind = kind, X = x, Y = y };
-        DispatchEvent(in ev);
+        _touchDrag ??= new CushtyApps.TouchDrag(_app, _ui);
+        _touchDrag.Take(new PlatformEvent { Kind = kind, X = x, Y = y }, ev => DispatchEvent(in ev));
+        _lifted = kind is PlatformEventKind.TouchUp or PlatformEventKind.TouchCancel;
+        if (_lifted)
+        {
+            DispatchEvent(in s_leave);
+        }
     }
+
+    // Scrolling by finger, and the fling after it, reach the app as a wheel's at a pointer. With the finger gone that
+    // pointer is taken away again, or what is under it would stay lit up.
+    private bool _lifted;
+    private CushtyApps.TouchDrag? _touchDrag;
+    private static readonly PlatformEvent s_leave = new() { Kind = PlatformEventKind.PointerLeave };
 
     public void OnWindowFocus(bool focused)
     {
@@ -426,6 +467,27 @@ public sealed class WebAppHost : IWebHost
         }
 
         _clock.Current = _bridge.NowSeconds();
+        if ((SemanticAction)action == SemanticAction.ReplaceText)
+        {
+            // CushtyApps' change: all typing comes this way, and a text replaced as a screen reader does it isn't
+            // reported to the field's OnChange. So the characters are selected, then typed over or deleted.
+            if (_semantics.Act(SemanticAction.Focus, visualId) && _semantics.Act(SemanticAction.Select, visualId, 0, start, end))
+            {
+                if (!string.IsNullOrEmpty(text))
+                {
+                    OnTextInput(text);
+                }
+                else if (end > start)
+                {
+                    OnKeyDown(Keys.Backspace, KeyModifiers.None, repeat: false);
+                    OnKeyUp(Keys.Backspace, KeyModifiers.None);
+                }
+            }
+
+            ScheduleFrame();
+            return;
+        }
+
         _semantics.Act((SemanticAction)action, visualId, number, start, end, text);
         _app.OnEventsHandled(_ui);
         _ui.Commit();

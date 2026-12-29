@@ -183,12 +183,28 @@ public abstract class CushtyTextInputHandler<TView> : CushtyViewHandler<TView>
         return new Size(Math.Min(width, Math.Max(size.Width + (2 * Inset.Width) + 2, 80)), size.Height + (2 * Inset.Height));
     }
 
-    /// <summary>Takes the view's text, unless it is the editor's own just sent.</summary>
+    private string? _taken;
+
+    /// <summary>
+    /// Takes the view's text if it changed. If the editor's did, a screen reader set it: CushtyUI doesn't report that as
+    /// it does typing, so the view is told of it here.
+    /// </summary>
     protected void Sync()
     {
         Editor.Multiline = Multiline;
         Editor.MaxLength = VirtualView.MaxLength >= 0 ? VirtualView.MaxLength : int.MaxValue;
         string text = VirtualView.Text ?? "";
+        if (text == _taken)
+        {
+            if (!Editor.Text.SequenceEqual(text))
+            {
+                Window.Post(Cmd.Of(this, static handler => handler.Edited()));
+            }
+
+            return;
+        }
+
+        _taken = text;
         if (!Editor.Text.SequenceEqual(text))
         {
             Editor.Value = text;
@@ -212,6 +228,7 @@ public abstract class CushtyTextInputHandler<TView> : CushtyViewHandler<TView>
 
     private void Edited()
     {
+        _taken = null; // the view may turn the edit down, and is right again from here
         VirtualView.Text = Editor.Value;
         VirtualView.CursorPosition = Editor.Caret;
     }

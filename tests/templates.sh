@@ -41,7 +41,8 @@ maui() {
   publish/here/My-Maui.App --headless -c 'check' | tee ../maui.log
   grep -q 'no problems' ../maui.log
   dotnet publish My-Maui.App.Web -o publish/web
-  site publish/web/wwwroot '<title>My-Maui.App</title>' main.js My-Maui.App.Web
+  site publish/web/wwwroot 'main.mjs' _content/CushtyUI.Web/cushtyui-web.mjs My-Maui.App.Web
+  if ls publish/web/wwwroot/_framework/Platform.Maui.Web.*; then echo 'the site has the HTML views it never uses'; exit 1; fi
 }
 
 file() {

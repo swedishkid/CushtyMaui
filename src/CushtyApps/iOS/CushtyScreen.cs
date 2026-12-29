@@ -47,6 +47,7 @@ internal sealed class CushtyScreen : UIView, IUIKeyInput, ITextInputHost
     private MetalRenderer? _renderer;
     private CADisplayLink? _link;
     private UITouch? _finger;
+    private TouchDrag? _touchDrag;
     private volatile bool _woken = true;
     private bool _dirty = true;
     private bool _started;
@@ -143,6 +144,10 @@ internal sealed class CushtyScreen : UIView, IUIKeyInput, ITextInputHost
         {
             _app.OnTimer(_ui);
             Commit();
+            if (_finger == null)
+            {
+                LeavePointer(); // a fling's step
+            }
         }
 
         if (_woken)
@@ -253,7 +258,7 @@ internal sealed class CushtyScreen : UIView, IUIKeyInput, ITextInputHost
         _renderer = null;
     }
 
-    // ---- Touch: one finger, which CushtyUI turns into taps and scrolling
+    // ---- Touch: one finger, which makes taps, scrolling and drags (TouchDrag)
 
     public override void TouchesBegan(NSSet touches, UIEvent? evt)
     {
@@ -282,13 +287,19 @@ internal sealed class CushtyScreen : UIView, IUIKeyInput, ITextInputHost
         {
             Send(kind);
             _finger = null;
+            LeavePointer();
         }
     }
+
+    // Scrolling by finger, and the fling after it, reach the app as a wheel's at a pointer. With the finger gone that
+    // pointer is taken away again, or what is under it would stay lit up.
+    private void LeavePointer() => Deliver(new PlatformEvent { Kind = PlatformEventKind.PointerLeave });
 
     private void Send(PlatformEventKind kind)
     {
         CGPoint point = _finger!.LocationInView(this);
-        Deliver(new PlatformEvent { Kind = kind, X = (float)point.X, Y = (float)point.Y });
+        _touchDrag ??= new TouchDrag(_app, _ui);
+        _touchDrag.Take(new PlatformEvent { Kind = kind, X = (float)point.X, Y = (float)point.Y }, Deliver);
     }
 
     // ---- The keyboard ------------------------------

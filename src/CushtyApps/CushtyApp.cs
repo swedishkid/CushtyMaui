@@ -23,7 +23,11 @@ public static class CushtyApp
         UIKit.UIApplication.Main([], null, typeof(CushtyAppDelegate));
         return 0;
 #elif BROWSER
-        _ = addFonts; // a browser draws text with its own fonts
+        if (addFonts != null)
+        {
+            CushtyWebFonts.Add(addFonts);
+        }
+
         CushtyUI.Web.BrowserWasm.BrowserWasmHost.Register(makeApp());
         new CushtyUI.Web.BrowserWasm.BrowserWasmBridge().SetTitle(title);
         return 0;

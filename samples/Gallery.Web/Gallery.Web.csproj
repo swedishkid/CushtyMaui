@@ -13,13 +13,15 @@
     <ApplicationVersion>1</ApplicationVersion>
     <!-- The gallery is a desktop program too; here only its pages are used. -->
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <CushtyWebPage>$(MSBuildThisFileDirectory)../../src/CushtyApps/Web/page/</CushtyWebPage>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Its fonts, images and raw files are served from the site's root, by name. -->
+    <!-- Its fonts, images and raw files are downloaded with the app, which reads them as on the desktop. -->
     <ProjectReference Include="../Gallery/Gallery.csproj" AdditionalProperties="CushtyMauiCopyResources=false" />
-    <MauiFont Include="../Gallery/Resources/Fonts/*.ttf;../Gallery/Resources/Fonts/*.otf" />
-    <MauiImage Include="../Gallery/Resources/Images/**" />
-    <MauiAsset Include="../Gallery/Resources/Raw/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <CushtyWebResource Include="../Gallery/Resources/**" />
     <ProjectReference Include="../../src/CushtyMaui/CushtyMaui.csproj" />
+    <ProjectReference Include="../../src/CushtyApps/CushtyApps.csproj" />
   </ItemGroup>
+  <!-- The package brings this to an app that references it. -->
+  <Import Project="../../src/CushtyApps/buildTransitive/CushtyApps.targets" />
 </Project>

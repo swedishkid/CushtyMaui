@@ -779,6 +779,27 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 }
 `;
 
+// CushtyApps' addition: font files of the app's own, by CushtyUI's font id, and those for characters the others lack.
+const appFonts = new Map();
+let fallbackFonts = "";
+const fontLoads = [];
+
+export function addFont(fontId, file, weight, oblique, fallback) {
+    const family = `cushty-app-${fontId}`;
+    // A weight is a variable font's: it is declared to have them all, and asked for the one.
+    const face = new FontFace(family, file, weight > 0 ? { weight: "1 1000" } : {});
+    document.fonts.add(face);
+    fontLoads.push(face.load().catch((error) => console.warn(`CushtyApps: a font can't be used: ${error.message}`)));
+    if (fallback) {
+        fallbackFonts += `${family}, `;
+    } else {
+        appFonts.set(fontId, { family, weight: weight > 0 ? weight : 400, style: oblique ? "italic " : "" });
+    }
+}
+
+/** Text is measured once and remembered, so the app may start only when its fonts are there. */
+export const fontsLoaded = () => Promise.all(fontLoads);
+
 export class CushtyWebRuntime {
     constructor(canvas) {
         this.canvas = canvas;
@@ -1292,11 +1313,15 @@ export class CushtyWebRuntime {
     }
 
     cssFont(fontId, sizePx) {
+        const own = appFonts.get(fontId);
+        if (own) {
+            return `${own.style}${own.weight} ${sizePx}px ${own.family}, ${fallbackFonts}system-ui, sans-serif`;
+        }
         const bold = (fontId & 1) !== 0 ? "600 " : "400 ";
         const italic = (fontId & 2) !== 0 ? "italic " : "";
         const family = fontId >= 4
-            ? "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-            : "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+            ? `ui-monospace, SFMono-Regular, Menlo, Consolas, ${fallbackFonts}monospace`
+            : `Inter, system-ui, -apple-system, Segoe UI, Roboto, ${fallbackFonts}sans-serif`;
         return `${italic}${bold}${sizePx}px ${family}`;
     }
 
@@ -1411,6 +1436,10 @@ export class SemanticsMirror {
         this.focus = -1;
         this.focusing = false;
         this.composing = false;
+        // CushtyApps' addition: a phone's keyboard. It composes words it has already typed, to change them, and may say
+        // nothing of its delete key; so there each change to a field's text is passed on as it happens.
+        this.touchKeyboard = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+        this.keyDeletes = false;
 
         const layer = document.createElement("div");
         layer.setAttribute("data-cushtyui-semantics", "");
@@ -1439,13 +1468,24 @@ export class SemanticsMirror {
         layer.addEventListener("input", (e) => this.onInput(e));
         layer.addEventListener("compositionstart", () => { this.composing = true; });
         layer.addEventListener("compositionupdate", (e) => {
+            if (this.touchKeyboard) {
+                return;
+            }
             const text = e.data ?? "";
             this.textEditing(text, text.length);
         });
         layer.addEventListener("compositionend", (e) => {
             this.composing = false;
-            this.textEditing("", 0);
             const el = this.owner(e.target);
+            if (this.touchKeyboard) {
+                if (el?._text && el.value !== el._model) {
+                    this.textChanged(el);
+                } else if (el?._text) {
+                    this.settle(el);
+                }
+                return;
+            }
+            this.textEditing("", 0);
             if (e.data) {
                 this.textInput(e.data);
             }
@@ -1504,6 +1544,24 @@ export class SemanticsMirror {
         return document.activeElement === el;
     }
 
+    /**
+     * CushtyApps' addition: a finger tapped the canvas at (x, y). In the field already typed in, it brings back a
+     * keyboard the reader has closed: the app's focus hasn't moved, so nothing else would.
+     */
+    tapped(x, y) {
+        const el = this.elements.get(this.focus);
+        if (!el?._text || x < el._x || y < el._y || x > el._x + el._w || y > el._y + el._h) {
+            return;
+        }
+        const keyboard = window.innerHeight - (window.visualViewport?.height ?? window.innerHeight) > 100;
+        if (document.activeElement === el && !keyboard) {
+            this.focusing = true;
+            el.blur(); // Android leaves the focus where it was, and focusing it again would do nothing
+            this.focusing = false;
+        }
+        this.focusTextTarget();
+    }
+
     create(tag) {
         let el;
         switch (tag) {
@@ -1533,7 +1591,7 @@ export class SemanticsMirror {
         }
         el._tag = tag;
         el.style.cssText = "position:absolute;margin:0;padding:0;border:0;opacity:0;overflow:hidden;"
-            + "white-space:pre;font:12px sans-serif;color:transparent;background:transparent;outline:none;"
+            + "white-space:pre;font:16px sans-serif;color:transparent;background:transparent;outline:none;"
             + "caret-color:transparent;box-sizing:border-box;appearance:none;";
         return el;
     }
@@ -1685,6 +1743,7 @@ export class SemanticsMirror {
 
         if (el._text) {
             const value = (state & S_PLACEHOLDER) ? "" : (node.v ?? "");
+            el._shown = value;
             if (!this.composing && el.value !== value) {
                 el.value = value;
             }
@@ -1785,20 +1844,22 @@ export class SemanticsMirror {
             this.act(SemanticAction.SetValue, el._gid, el.valueAsNumber, 0, 0, "");
             return;
         }
-        if (!el._text || this.composing || e.isComposing) {
-            return;
-        }
         const type = e.inputType ?? "";
-        if (type.includes("Composition")) {
+        if (!el._text || (!this.touchKeyboard && (this.composing || e.isComposing || type.includes("Composition")))) {
             return;
         }
         // Keys that edit (deleting, undo, a new line) reach the app as keys: the browser's own edit is undone.
-        if (type.startsWith("delete") || type.startsWith("history") || type.startsWith("format")
+        const deletes = type.startsWith("delete") && (this.keyDeletes || !this.touchKeyboard);
+        if (deletes || type.startsWith("history") || type.startsWith("format")
             || type === "insertLineBreak" || type === "insertParagraph" || type === "insertFromPaste") {
             el.value = el._model ?? "";
             return;
         }
-        // Typing, and a value set by a screen reader or a script: the characters that changed, as one edit.
+        this.textChanged(el);
+    }
+
+    // Typing, and a value set by a screen reader or a script: the characters that changed, as one edit.
+    textChanged(el) {
         const was = el._model ?? "";
         const now = el.value;
         let start = 0;
@@ -1814,6 +1875,22 @@ export class SemanticsMirror {
         el._sel = [el.selectionStart, el.selectionEnd];
         this.act(SemanticAction.ReplaceText, el._gid, 0, start, was.length - suffix,
             now.slice(start, now.length - suffix));
+        this.settle(el);
+    }
+
+    // CushtyApps' addition: an app that turns an edit down shows what it did before, which is no news to the page. So
+    // once the app has had time to draw the edit, a field that still differs takes what the app shows.
+    settle(el) {
+        clearTimeout(el._settling);
+        const frames = (count) => requestAnimationFrame(() => {
+            if (count > 1) {
+                el._settling = setTimeout(() => frames(count - 1));
+            } else if (!this.composing && el._shown !== undefined && el.value !== el._shown) {
+                el.value = el._model = el._shown;
+                this.showSelection(el);
+            }
+        });
+        el._settling = setTimeout(() => frames(3), 250); // by frames too: a page in the background has few
     }
 
     onSelectionChange() {

@@ -134,6 +134,15 @@ public sealed class WebSemantics
         };
     }
 
+    /// <summary>CushtyApps' addition: scrolls what has the focus into view.</summary>
+    public void ShowFocused()
+    {
+        if (_tree.FocusedVisualId is >= 0 and int focused)
+        {
+            _actions.ScrollIntoView(focused);
+        }
+    }
+
     // The tree described again and compared with what the page holds.
     private void Describe()
     {

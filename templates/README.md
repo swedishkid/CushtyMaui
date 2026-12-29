@@ -12,8 +12,6 @@ Each app has a README with the commands to run and publish it, and an `AGENTS.md
 agents. `dotnet new cushtymaui -n MyApp --ios false` leaves out the iOS project, and `--web false` the web one. iOS
 needs a Mac with Xcode and the `ios` workload, and has been tried only in the simulator, not on a device.
 
-In a browser the MAUI app is made of HTML elements, by
-[Platform.Maui.Web](https://github.com/shinyorg/mauiplatforms), a prerelease. The app of one file is drawn by CushtyUI
-there too. Neither needs a workload.
+In a browser CushtyUI draws both kinds of app on a canvas, as on the desktop. Neither needs a workload.
 
 [MIT](https://github.com/swedishkid/CushtyMaui/blob/main/LICENSE)

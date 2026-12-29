@@ -21,9 +21,7 @@ project before giving it to others.
 dotnet run --project CushtyMaui-App1.Web    # a website: open the address it prints
 ```
 
-In a browser the pages are HTML elements, made by [Platform.Maui.Web](https://github.com/shinyorg/mauiplatforms), not
-drawn by CushtyUI: the look differs a little from the desktop's. That package is a prerelease. The page's title and icon
-are set in `CushtyMaui-App1.Web/wwwroot/index.html`.
+The website needs no workload: CushtyUI draws it on a canvas, with WebGPU or WebGL 2, on computers and phones.
 <!--#endif -->
 
 Fonts, images and raw files go in `CushtyMaui-App1/Resources/Fonts`, `Images` and `Raw`.
@@ -66,8 +64,11 @@ dotnet publish CushtyMaui-App1.Web -o publish/web
 ```
 
 Put what is in `publish/web/wwwroot` on any web host: it needs no .NET. The host has to send `.wasm` files as
-`application/wasm`, and the first visit is much faster if it sends the `.br` or `.gz` files that are beside them. For a
-site in a folder of its address (`example.com/myapp/`), add `<base href="/myapp/" />` to the `<head>` of `index.html`.
+`application/wasm`, and the first visit is much faster if it sends the `.br` or `.gz` files that are beside them.
+
+To change the page round the app, its icon for one, put an `index.html` of your own in `CushtyMaui-App1.Web/wwwroot`.
+Start from the package's, `~/.nuget/packages/cushtyapps/CUSHTY_VERSION/web/index.html`. Other files in `wwwroot` become
+part of the site too.
 
 A published site leaves out code nothing refers to, so give bindings an `x:DataType`: one that looks its property up by
 name at run time may not find it.

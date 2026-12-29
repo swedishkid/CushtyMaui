@@ -122,6 +122,10 @@ public sealed partial class BrowserWasmBridge : IWebBridge
         return HostTakeRasterBytes();
     }
 
+    /// <summary>CushtyApps' addition: draws <paramref name="font"/> with a font file of the app's own.</summary>
+    internal static void AddFont(int font, byte[] file, float weight, bool oblique, bool fallback) =>
+        HostAddFont(font, file, weight, oblique, fallback);
+
     public void SetCursor(PointerCursor cursor) => HostSetCursor(cursor.ToString());
 
     public void SetTitle(string title) => HostSetTitle(title);
@@ -211,6 +215,9 @@ public sealed partial class BrowserWasmBridge : IWebBridge
 
     [JSImport("takeRasterBytes", ModuleName)]
     private static partial byte[] HostTakeRasterBytes();
+
+    [JSImport("addFont", ModuleName)]
+    private static partial void HostAddFont(int font, byte[] file, float weight, bool oblique, bool fallback);
 
     [JSImport("setCursor", ModuleName)]
     private static partial void HostSetCursor(string cursor);

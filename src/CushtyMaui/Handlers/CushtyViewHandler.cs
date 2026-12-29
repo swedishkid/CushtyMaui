@@ -19,10 +19,8 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
     where TView : class, IView
 {
     private static readonly PropertyMapper<IView, IViewHandler> NoMapper = new();
-#if !BROWSER
     private readonly Dictionary<(double, double), Size> _measured = [];
     private int _measuredVersion = -1;
-#endif
     private CushtyUI.PointerDrag? _drag;
     private CushtyUI.PointerState? _pointer;
     private bool _pointerInside;
@@ -96,12 +94,8 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
     {
         _backgroundKnown = false;
         base.SetVirtualView(view);
-#if BROWSER
-        PlatformView.SetText($"{view.GetType().Name} is drawn by CushtyUI, which a web page doesn't have");
-#else
         WatchGestures((view as View)?.GestureRecognizers as INotifyCollectionChanged);
         Window.InvalidateLayout();
-#endif
     }
 
     /// <inheritdoc/>
@@ -163,9 +157,6 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
     /// <inheritdoc/>
     public override void Invoke(string command, object? args)
     {
-#if BROWSER
-        (args as RetrievePlatformValueRequest<bool>)?.TrySetResult(false);
-#else
         switch (command)
         {
             case nameof(IView.InvalidateMeasure):
@@ -185,18 +176,11 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
                 base.Invoke(command, args);
                 break;
         }
-#endif
     }
 
     /// <inheritdoc/>
     public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
     {
-        IView view = VirtualView;
-        double width = Room(widthConstraint, view.Width, view.MaximumWidth);
-        double height = Room(heightConstraint, view.Height, view.MaximumHeight);
-#if BROWSER
-        Size content = PlatformView.Measure(width, height);
-#else
         if (_measuredVersion != Window.LayoutVersion)
         {
             _measured.Clear();
@@ -208,14 +192,14 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
             return known;
         }
 
-        Size content = MeasureContent(width, height);
-#endif
+        IView view = VirtualView;
+        Size content = MeasureContent(
+            Room(widthConstraint, view.Width, view.MaximumWidth),
+            Room(heightConstraint, view.Height, view.MaximumHeight));
         Size size = new(
             Resolve(content.Width, view.Width, view.MinimumWidth, view.MaximumWidth),
             Resolve(content.Height, view.Height, view.MinimumHeight, view.MaximumHeight));
-#if !BROWSER
         _measured[(widthConstraint, heightConstraint)] = size;
-#endif
         return size;
     }
 
@@ -235,9 +219,6 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
     /// <inheritdoc/>
     public override void PlatformArrange(Rect rect)
     {
-#if BROWSER
-        PlatformView.SetFrame(rect);
-#else
         if (PlatformView.Frame != rect)
         {
             PlatformView.Frame = rect;
@@ -245,7 +226,6 @@ public abstract class CushtyViewHandler<TView> : ViewHandler<TView, CushtyView>,
         }
 
         ArrangeContent(rect.Size);
-#endif
     }
 
     /// <inheritdoc/>

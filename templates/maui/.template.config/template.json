@@ -4,7 +4,7 @@
   "classifications": ["MAUI", "Desktop", "iOS", "Web", "CushtyUI"],
   "identity": "CushtyMaui.App",
   "name": "CushtyMaui app (desktop, iOS and web)",
-  "description": "A .NET MAUI app drawn by CushtyUI on Windows, Linux, macOS and iOS, and with HTML in a browser.",
+  "description": "A .NET MAUI app drawn by CushtyUI on Windows, Linux, macOS and iOS, and in a browser.",
   "shortName": "cushtymaui",
   "tags": { "language": "C#", "type": "solution" },
   "sourceName": "CushtyMaui-App1",

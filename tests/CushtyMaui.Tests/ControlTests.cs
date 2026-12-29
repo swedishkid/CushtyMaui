@@ -40,6 +40,42 @@ public class ControlTests
         Assert.Contains("Ada", app.Dump());
     }
 
+    // A screen reader's typing comes this way, and so does all typing in a browser.
+    [Fact]
+    public void AnEntryKeepsTextReplacedInIt()
+    {
+        Entry entry = new() { Placeholder = "Name", Text = "Ada" };
+        using TestApp app = TestApp.Show(new VerticalStackLayout { entry });
+        int field = app.Host.WindowSemantics().First(node => node.Role == Role.TextField).VisualId;
+        Assert.True(app.Host.WindowActions.ReplaceText(field, 3, 3, "m"));
+        app.Host.Settle();
+        Assert.Equal("Adam", entry.Text);
+        Assert.True(app.Host.WindowActions.ReplaceText(field, 0, 1, ""));
+        app.Host.Settle();
+        Assert.Equal("dam", entry.Text);
+    }
+
+    [Fact]
+    public void AnEntryWhoseTextIsTurnedDownShowsWhatItHad()
+    {
+        Entry entry = new() { Placeholder = "Age", Text = "4" };
+        entry.TextChanged += (_, change) =>
+        {
+            if (!change.NewTextValue.All(char.IsAsciiDigit))
+            {
+                entry.Text = change.OldTextValue;
+            }
+        };
+        using TestApp app = TestApp.Show(new VerticalStackLayout { entry });
+        app.Host.TypeInto("Age", "x");
+        app.Host.Settle();
+        app.Host.Type("2");
+        app.Host.Settle();
+        Assert.Equal("42", entry.Text);
+        Assert.Contains("\"42\"", app.Dump());
+        Assert.DoesNotContain("x\"", app.Dump());
+    }
+
     [Fact]
     public void AnEditorTakesTextWithLines()
     {

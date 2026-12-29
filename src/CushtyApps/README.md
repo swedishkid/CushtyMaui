@@ -23,6 +23,10 @@ of plain files for any web host. A file in the app's own `wwwroot` folder is use
 name, such as `index.html`. CushtyUI's package leaves its browser host out, so this one carries a copy of it, from
 CushtyUI 0.2.0's source.
 
+It works with touch and the on-screen keyboard. That was tried in Safari in the iOS simulator, with Android's way of
+typing only imitated. `<CushtyWebResource Include="Resources/**" />` gives a web app files it can open by path, such as
+`Resources/data.json`.
+
 ## License
 
 [MIT](https://github.com/swedishkid/CushtyMaui/blob/main/LICENSE). An app you give to others should also include

@@ -16,11 +16,10 @@
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Its fonts, images and raw files are served from the site's root, by name. -->
+    <!-- Its fonts, images and raw files are downloaded with the app, which reads them as on the desktop. -->
     <ProjectReference Include="../CushtyMaui-App1/CushtyMaui-App1.csproj" AdditionalProperties="CushtyMauiCopyResources=false" />
-    <MauiFont Include="../CushtyMaui-App1/Resources/Fonts/*.ttf;../CushtyMaui-App1/Resources/Fonts/*.otf" />
-    <MauiImage Include="../CushtyMaui-App1/Resources/Images/**" />
-    <MauiAsset Include="../CushtyMaui-App1/Resources/Raw/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <CushtyWebResource Include="../CushtyMaui-App1/Resources/**" />
     <PackageReference Include="CushtyMaui" Version="CUSHTY_VERSION" />
+    <PackageReference Include="CushtyApps" Version="CUSHTY_VERSION" />
   </ItemGroup>
 </Project>

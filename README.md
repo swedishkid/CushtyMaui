@@ -77,20 +77,17 @@ VoiceOver. It has been run only in the simulator, not on a device.
 
 ## Run in a browser
 
-Both kinds of app run as a website, on WebAssembly. It needs no workload and no server of its own: publishing makes a
-folder of plain files for any web host. The two are drawn differently:
-
-| | Drawn by | Looks like |
-|---|---|---|
-| A MAUI app | [Platform.Maui.Web](https://github.com/shinyorg/mauiplatforms), as HTML elements | a web page, not CushtyUI |
-| An app of one file | CushtyUI, on a canvas (WebGPU or WebGL 2) | the same as on the desktop |
+Both kinds of app run as a website, on WebAssembly. CushtyUI draws them on a canvas, with WebGPU or WebGL 2, so they look
+as they do on the desktop, controls of your own included. It needs no workload and no server of its own: publishing makes
+a folder of plain files for any web host.
 
 **A MAUI app** gets a small web project beside it:
-[the gallery's](https://github.com/swedishkid/CushtyMaui/tree/main/samples/Gallery.Web) is one.
-`MauiProgram.cs` stays as it is: in a browser `UseCushtyUI()` sets up the HTML views. Program.cs is one line:
+[the gallery's](https://github.com/swedishkid/CushtyMaui/tree/main/samples/Gallery.Web) is one. It refers to `CushtyApps`
+as well, names the app's `Resources` as `CushtyWebResource`, and has this Program.cs:
 
 ```csharp
-await CushtyMauiWeb.RunAsync(MauiProgram.CreateMauiApp);
+MauiApp app = MauiProgram.CreateMauiApp();
+return CushtyApp.Run("My app", () => CushtyMauiHost.CreateApp(app), fonts => CushtyMauiHost.AddFonts(app, fonts));
 ```
 
 ```bash
@@ -108,13 +105,28 @@ dotnet publish --no-cache counter.cs -p:Web=true -o publish/web  # the site is p
 
 What to know:
 
-- Platform.Maui.Web is a prerelease, and calls itself experimental.
-- A control drawn with `CushtyViewHandler` isn't drawn in a browser: a note is in its place. Give the web a version made
-  of MAUI's own views, picked with `OperatingSystem.IsBrowser()`.
+- It works with touch and the on-screen keyboard. That was tried in Safari in the iOS simulator, with Android's way of
+  typing only imitated: neither has been tried on a real phone.
+- Text in a font the app registers looks the same everywhere. Other text is in the browser's own fonts.
+- `WebView`, file dialogs and several windows are for the desktop.
 - A published site is trimmed. Use compiled bindings (`x:DataType`): one that finds its property by name at run time may
   find it gone.
 - Files an app writes are kept in memory, and are gone when the page is reloaded.
 - CushtyUI's package leaves its browser host out, so `CushtyApps` carries a copy of it, from the same version's source.
+
+### As HTML instead
+
+Up to version 0.4 a MAUI app was made of HTML elements in a browser, by
+[Platform.Maui.Web](https://github.com/shinyorg/mauiplatforms), and still is with this Program.cs:
+
+```csharp
+await CushtyMauiWeb.RunAsync(MauiProgram.CreateMauiApp);
+```
+
+A web project made then keeps working as it is. That package is a prerelease, supports
+[a list of its own](https://github.com/shinyorg/mauiplatforms/blob/main/docs/web/readme.md#whats-supported), and shows a
+note in place of a control drawn with `CushtyViewHandler`. To move to CushtyUI, make its project and Program.cs like the
+gallery's, and remove `index.html` and `main.js` from its `wwwroot`.
 
 ## Drive an app with no window
 
@@ -147,9 +159,6 @@ host.Settle();
 
 ## Limits
 
-These are for the desktop and iOS. In a browser, go by
-[Platform.Maui.Web's list](https://github.com/shinyorg/mauiplatforms/blob/main/docs/web/readme.md#whats-supported).
-
 - `GraphicsView` shows a note in its place. `SwipeView` shows its content without the swipe items.
 - Menu bars, context flyouts, pinch and drag-and-drop gestures aren't there.
 - MAUI Essentials (`Preferences`, `MainThread`, `Launcher`…) has no implementation on plain `net11.0`. Use the page's
@@ -163,12 +172,12 @@ These are for the desktop and iOS. In a browser, go by
 ## Draw a control of your own
 
 Derive from `CushtyViewHandler<TView>`, measure in `MeasureContent`, describe it with CushtyUI in `RenderContent`, and
-register it with `ConfigureMauiHandlers` after `UseCushtyUI()`. In a browser a note shows in its place.
+register it with `ConfigureMauiHandlers` after `UseCushtyUI()`.
 
 ## How it works
 
-On the desktop and iOS, CushtyUI describes a window afresh on each render, while MAUI keeps a tree of views with
-handlers. A property change on any view asks the window to render. The render first runs MAUI's own measure and arrange, if a size may have changed,
+CushtyUI describes a window afresh on each render, while MAUI keeps a tree of views with handlers. A property change on
+any view asks the window to render. The render first runs MAUI's own measure and arrange, if a size may have changed,
 with text measured by the engine that draws it. Each handler then describes its view in the frame MAUI gave it.
 
 ## Tests

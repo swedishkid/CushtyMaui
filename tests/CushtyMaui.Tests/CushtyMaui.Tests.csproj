@@ -7,6 +7,7 @@
     <IsPackable>false</IsPackable>
     <!-- The headless host runs on the test's own thread, so finished tasks are read there, not awaited. -->
     <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+    <DefineConstants>$(DefineConstants);TOUCH_TESTS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
@@ -15,5 +16,9 @@
     <ProjectReference Include="../../src/CushtyMaui/CushtyMaui.csproj" />
     <!-- The text part of CushtyApps' browser build, which has nothing of the browser in it. -->
     <Compile Include="../../src/CushtyApps/Web/CushtyUI.Web/WebTextEngine.cs;../../src/CushtyApps/Web/CushtyUI.Web/IWebBridge.cs" LinkBase="Web" />
+    <!-- What its iOS and browser builds make of a finger. Like them, it reads CushtyUI's internals. -->
+    <Compile Include="../../src/CushtyApps/TouchDrag.cs" LinkBase="Touch" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
+    <Publicize Include="CushtyUI;CushtyUI.Core;CushtyUI.Platform;CushtyUI.Hosting" IncludeCompilerGeneratedMembers="false" />
   </ItemGroup>
 </Project>

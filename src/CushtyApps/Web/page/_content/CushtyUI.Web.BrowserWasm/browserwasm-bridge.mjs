@@ -1,5 +1,5 @@
 // Thin .NET 10 browser-wasm [JSImport] adapter over the provider-agnostic CushtyWebRuntime.
-import { CushtyWebRuntime, SemanticsMirror } from "../CushtyUI.Web/cushtyui-web.mjs";
+import { CushtyWebRuntime, SemanticsMirror, addFont as addAppFont, fontsLoaded } from "../CushtyUI.Web/cushtyui-web.mjs";
 
 let runtime = null;
 let frameCallback = null;
@@ -31,6 +31,7 @@ function copyMemoryView(view, current) {
 }
 
 export async function mountCanvas(canvas, exports) {
+    await fontsLoaded();
     runtime = new CushtyWebRuntime(canvas);
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -97,7 +98,7 @@ export async function mountCanvas(canvas, exports) {
     imeInput.setAttribute("autocorrect", "off");
     imeInput.setAttribute("spellcheck", "false");
     imeInput.style.cssText =
-        "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;";
+        "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;font-size:16px;";
     document.body.appendChild(imeInput);
 
     imeInput.addEventListener("compositionstart", () => { imeComposing = true; });
@@ -134,6 +135,7 @@ export async function mountCanvas(canvas, exports) {
     });
 
     window.addEventListener("keydown", (e) => {
+        mirror.keyDeletes = e.key === "Backspace" || e.key === "Delete";
         if (imeComposing || e.isComposing) {
             return;
         }
@@ -284,6 +286,7 @@ const CURSOR_MAP = {
     Progress: "progress",
 };
 
+export function addFont(fontId, file, weight, oblique, fallback) { addAppFont(fontId, file, weight, oblique, fallback); }
 export function setCursor(cursor) {
     if (runtime) {
         runtime.canvas.style.cursor = CURSOR_MAP[cursor] ?? "default";
@@ -319,6 +322,7 @@ export function setTextInputActive(active) {
         imeComposing = false;
     }
 }
+export function tapped(x, y) { mirror?.tapped(x, y); }
 export function setTextInputArea(x, y, w, h, caretX) {
     if (!imeInput || !runtime) {
         return;

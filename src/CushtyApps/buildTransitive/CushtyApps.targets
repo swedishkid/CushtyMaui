@@ -27,6 +27,52 @@
     <RuntimeHostConfigurationOption Include="CushtyUI.Shaders.Glsl" Value="false" Trim="true" />
   </ItemGroup>
 
+  <!-- CushtyWebResource: files a web app downloads as it starts and then opens by path, as a desktop app does those beside
+       it. They go in a folder named Resources, laid out as their pattern found them, or where TargetPath says. -->
+  <ItemDefinitionGroup>
+    <CushtyWebResource>
+      <TargetPath></TargetPath>
+    </CushtyWebResource>
+  </ItemDefinitionGroup>
+  <Target Name="CushtyAddWebResources" AfterTargets="ResolveProjectStaticWebAssets"
+          Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true' and '$(OutputType)' == 'Exe' and '@(CushtyWebResource)' != ''">
+    <PropertyGroup>
+      <_CushtyResources>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'cushtyresources'))</_CushtyResources>
+    </PropertyGroup>
+    <ItemGroup>
+      <CushtyWebResource Update="@(CushtyWebResource)" Condition="'%(TargetPath)' == ''">
+        <TargetPath>Resources/%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+      </CushtyWebResource>
+      <CushtyWebResource Update="@(CushtyWebResource)">
+        <TargetPath>$([System.String]::Copy('%(TargetPath)').Replace('\', '/'))</TargetPath>
+      </CushtyWebResource>
+    </ItemGroup>
+    <!-- The development server and the published site both want the files in one folder, at their final paths. -->
+    <Copy SourceFiles="@(CushtyWebResource)" DestinationFiles="@(CushtyWebResource->'$(_CushtyResources)%(TargetPath)')" SkipUnchangedFiles="true">
+      <Output TaskParameter="DestinationFiles" ItemName="FileWrites" />
+    </Copy>
+    <ItemGroup>
+      <_CushtyResource Include="@(CushtyWebResource->'$(_CushtyResources)%(TargetPath)')" RelativePath="%(TargetPath)" ContentRoot="$(_CushtyResources)" />
+      <WasmFilesToIncludeInFileSystem Include="@(CushtyWebResource->'%(TargetPath)')" TargetPath="%(TargetPath)" />
+    </ItemGroup>
+    <DefineStaticWebAssets CandidateAssets="@(_CushtyResource)" SourceType="Discovered" SourceId="$(PackageId)"
+                           ContentRoot="$(_CushtyResources)" BasePath="/">
+      <Output TaskParameter="Assets" ItemName="StaticWebAsset" />
+      <Output TaskParameter="Assets" ItemName="_CushtyResourceAsset" />
+    </DefineStaticWebAssets>
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(_CushtyResourceAsset)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+  </Target>
+
+  <!-- An app drawn by CushtyUI has no use for the scripts and styles of the package that draws MAUI as HTML. -->
+  <Target Name="CushtyLeaveOutHtml" BeforeTargets="ResolveStaticWebAssetsConfiguration"
+          Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true' and '$(OutputType)' == 'Exe'">
+    <ItemGroup>
+      <StaticWebAssetPackageManifest Remove="@(StaticWebAssetPackageManifest)" Condition="'%(SourceId)' == 'Platform.Maui.Web'" />
+    </ItemGroup>
+  </Target>
+
   <!-- Adds the page a web app runs in to its site: index.html, main.mjs and CushtyUI's scripts. A file of the same name
        in the app's own wwwroot folder is used in its place. -->
   <PropertyGroup>

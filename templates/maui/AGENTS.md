@@ -2,7 +2,7 @@
 
 A .NET MAUI app drawn by [CushtyUI](https://github.com/Geevo/CushtyUI), through
 [CushtyMaui](https://github.com/swedishkid/CushtyMaui). MAUI has the pages, XAML, bindings, layout and navigation;
-CushtyUI draws them on the GPU, on Windows, Linux, macOS and iOS. README.md has the commands to run and publish it.
+CushtyUI draws them on the GPU, on Windows, Linux, macOS, iOS and in a browser. README.md has the commands to run and publish it.
 
 - `CushtyMaui-App1`: the app, and its desktop program (`Program.cs`). Pages and code go here.
 <!--#if (ios) -->
@@ -10,8 +10,7 @@ CushtyUI draws them on the GPU, on Windows, Linux, macOS and iOS. README.md has 
   and keep its versions the same as `Microsoft.Maui.Controls` in the app.
 <!--#endif -->
 <!--#if (web) -->
-- `CushtyMaui-App1.Web`: runs the same pages in a browser, where they are HTML elements and CushtyUI draws nothing.
-  Its `wwwroot/index.html` has the page's title and icon.
+- `CushtyMaui-App1.Web`: runs the same pages in a browser, where CushtyUI draws them on a canvas.
 <!--#endif -->
 
 Write ordinary MAUI. Don't write CushtyUI pages (`App.Render()`, `[Command]`): CushtyUI's calls are only for drawing a
@@ -31,11 +30,11 @@ control of your own, below.
 
 ## The web
 
-The loop above checks the desktop's drawing, not the website: after changing a page, look at it in a browser too.
+The pages are drawn as on the desktop, so the loop above checks most of it. Look at it in a browser before you finish.
 
 - `dotnet run --project CushtyMaui-App1.Web` prints the site's address and keeps running. Open it, and read its console.
-- A control of your own (below) shows a note in its place there. Give the web a version made of MAUI's own views, picked
-  with `OperatingSystem.IsBrowser()`.
+- Text in a font the app registers looks the same there; other text is in the browser's own fonts.
+- `WebView`, file dialogs and several windows are for the desktop.
 - One thread: never `.Result` or `.Wait()`. Requests go through the browser, so another site has to allow them (CORS).
 - Files are kept in memory, and are gone when the page is reloaded.
 - Give every binding an `x:DataType`: a published site leaves out properties that are only looked up by name.
